@@ -196,6 +196,10 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2026-12-20** — Base `aqua` et volumes `aqua_db_data` / `aqua_aqua_var` **supprimés du Pi** (demande de
+  l'utilisateur), ainsi que `~/config.json.avant-myreefpi` et le dump de `~` ; reste le dump d'avant migration sur
+  le Mac (`~/Workspaces/AQUA/backup-pi-20261218/`).
+
 - **2026-12-20** — **Redémarrage inexpliqué du Pi** à 18 h 29 pendant un déploiement (pas débranché par l'utilisateur ;
   aucune sous-tension depuis, `throttled=0x0` ; cause inconnue : pas de journal persistant). Déploiement terminé
   (conteneurs relancés). Journal système rendu persistant (50 Mo max) pour diagnostiquer le prochain.
