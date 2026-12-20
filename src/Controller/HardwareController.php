@@ -26,9 +26,46 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HardwareController extends AbstractController
 {
     #[Route('/relais', name: 'relais', methods: ['GET'])]
-    public function relays(Relay $relay): Response
+    public function relays(Relay $relay, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
-        return $this->render('relais/index.html.twig', ['sockets' => $relay->sockets()]);
+        return $this->render('relais/index.html.twig', ['sockets' => $relay->sockets(), 'board' => $relay->board(self::gpioConfig($projectDir))]);
+    }
+
+    /**
+     * Test d'un relais du module 8 relais (câblage) : collé TEST_SECONDS puis coupé (TimedRelay : coupé quoi qu'il arrive).
+     * Refusé si l'appareil est déjà en marche : le test le couperait (pompe de l'osmolateur en plein remplissage…).
+     */
+    #[Route('/relais/{name}/test', name: 'relais_test', methods: ['POST'])]
+    public function test(string $name, Relay $relay, \App\Service\TimedRelay $timed, LogRepository $logs, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    {
+        $item = array_values(array_filter($relay->board(self::gpioConfig($projectDir)), fn(array $r) => $r['name'] === $name))[0] ?? null;
+        if ($item === null) {
+            throw $this->createNotFoundException();
+        }
+        if ($item['on'] === null) {
+            return $this->json(['ok' => false, 'message' => 'Service GPIO injoignable : relais non testé.', 'on' => null], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+        if ($item['on']) {
+            return $this->json(['ok' => false, 'message' => sprintf('%s déjà en marche : pas de test (il le couperait).', $item['label']), 'on' => true], Response::HTTP_CONFLICT);
+        }
+        try {
+            $timed->run($name, self::TEST_SECONDS);
+        } catch (GpioException $e) {
+            return $this->json(['ok' => false, 'message' => $e->getMessage(), 'on' => null], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+        $message = sprintf('Test du relais %d (K%d, %s) : collé %d s puis coupé.', $item['n'], $item['k'], $item['label'], self::TEST_SECONDS);
+        $logs->log($message);
+        $after = $relay->states()[$name] ?? null;
+
+        return $this->json(['ok' => $after === false, 'message' => $after === false ? $message : $message . ' État relu : ' . ($after === null ? 'inconnu' : 'encore collé !'), 'on' => $after]);
+    }
+
+    public const TEST_SECONDS = 1;
+
+    /** @return array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, circuit?: string, watchdog?: int}>} */
+    private static function gpioConfig(string $projectDir): array
+    {
+        return json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /** Allume / éteint une prise. En AJAX (boutons des prises) : réponse JSON avec l'état réel relu auprès du service GPIO. */

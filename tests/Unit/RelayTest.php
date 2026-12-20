@@ -40,4 +40,21 @@ final class RelayTest extends TestCase
         $gpio->down = true;
         self::assertSame([null], array_unique(array_column((new Relay($gpio))->sockets(), 'on')));
     }
+
+    public function testBoardListsTheEightRelaysOfTheBoxModule(): void
+    {
+        $gpio = new FakeGpioClient();
+        $gpio->relays['nourrisseur'] = true;
+        $config = json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
+        $board = (new Relay($gpio))->board($config);
+
+        self::assertSame(range(1, 8), array_column($board, 'k'), 'K1 à K8');
+        self::assertSame(range(8, 15), array_column($board, 'n'), 'relais 8 à 15');
+        self::assertSame(['pompe_osmolateur', 37, 1, [2]], [$board[0]['name'], $board[0]['pin'], $board[0]['connector'], $board[0]['connector_pins']]);
+        self::assertSame([2, 3], $board[1]['connector_pins'], 'éclairage du refuge : + 12 V commuté en 2 et 3 (ventilateur)');
+        self::assertSame([true, 'nourrisseur'], [$board[6]['on'], $board[6]['name']]);
+
+        $gpio->down = true;
+        self::assertNull((new Relay($gpio))->board($config)[0]['on'], 'service GPIO injoignable : état inconnu');
+    }
 }

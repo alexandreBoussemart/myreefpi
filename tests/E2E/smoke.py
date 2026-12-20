@@ -156,6 +156,12 @@ check("notification iPhone : sujet invalide refusé", st == 400 and "Sujet inval
 
 st, body, _ = fetch("/urgence")
 check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"' in body, body[:120])
+st, body, _ = fetch("/relais")
+check("Relais : module 8 relais du boîtier (K1 à K8)", st == 200 and body.count('class="board-relay"') == 8 and "K8" in body, f"{st}")
+st, body, _ = fetch("/relais/nourrisseur_coraux/test", {}, hdr)
+check("Relais : test 1 s d'un relais du module", st == 200 and '"on":false' in body and "Test du relais 15" in body, f"{st} {body[:160]}")
+st, body, _ = fetch("/relais/brassage_1/test", {}, hdr)
+check("Relais : test refusé hors du module 8 relais", st == 404, f"{st}")
 st, body, _ = fetch("/monitoring/alimentation")
 check("Monitoring : alimentation en direct (JSON)", st == 200 and '"now"' in body and '"boot"' in body, body[:120])
 

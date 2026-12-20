@@ -10,6 +10,9 @@ use App\Gpio\GpioException;
 /** Pilotage des relais via le service GPIO (l'état réel est celui que le service maintient). */
 final class Relay
 {
+    /** relais branché sur IN1 / K1 du module 8 relais du boîtier */
+    public const BOARD_FIRST = 8;
+
     public function __construct(private readonly GpioClient $gpio, private readonly ?StatusRepository $status = null)
     {
     }
@@ -81,6 +84,50 @@ final class Relay
         }
 
         return $sockets;
+    }
+
+    /**
+     * Module 8 relais du boîtier (relais du circuit 12 V de gpio.json, IN1-IN8 = relais 8 à 15) : canal, appareil,
+     * GPIO et broche du Pi, connecteur de sortie (broche du + 12 V commuté) et état lu en direct. Page Relais.
+     *
+     * @param array{inputs: array<string, int>, relays: array<string, array{n: int, pin: int, circuit?: string, watchdog?: int}>} $config contenu de config/gpio.json
+     * @return list<array{name: string, n: int, k: int, label: string, icon: string, bcm: int, pin: int, connector: ?int, connector_label: ?string, connector_pins: list<int>, watchdog: ?int, on: ?bool}>
+     */
+    public function board(array $config): array
+    {
+        $states = $this->states();
+        $outputs = [];
+        foreach (\App\Domain\Connectors::all($config) as $c) {
+            foreach ($c['pins'] as $p) {
+                if ($p['kind'] === \App\Domain\Connectors::SW12) {
+                    $outputs[$p['gpio']] ??= ['number' => $c['number'], 'label' => $c['label'], 'pins' => []];
+                    $outputs[$p['gpio']]['pins'][] = $p['n'];
+                }
+            }
+        }
+        $board = [];
+        foreach ($config['relays'] as $name => $r) {
+            if (($r['circuit'] ?? '') !== '12v' || !isset(Equipment::RELAYS[$name])) {
+                continue;
+            }
+            $board[] = [
+                'name' => $name,
+                'n' => $r['n'],
+                'k' => $r['n'] - self::BOARD_FIRST + 1,
+                'label' => Equipment::RELAYS[$name]['label'],
+                'icon' => Equipment::RELAYS[$name]['icon'],
+                'bcm' => $r['pin'],
+                'pin' => \App\Domain\GpioWiring::physicalPin($r['pin']),
+                'connector' => $outputs[$name]['number'] ?? null,
+                'connector_label' => $outputs[$name]['label'] ?? null,
+                'connector_pins' => $outputs[$name]['pins'] ?? [],
+                'watchdog' => $r['watchdog'] ?? null,
+                'on' => $states[$name] ?? null,
+            ];
+        }
+        usort($board, fn(array $a, array $b) => $a['n'] <=> $b['n']);
+
+        return $board;
     }
 
     /** @return array<string, bool>|null état de chaque relais, null si le service GPIO est injoignable */

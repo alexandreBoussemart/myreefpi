@@ -8,4 +8,68 @@
             {{ include('_partials/sockets.html.twig') }}
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel" id="module-relais">
+                <div class="x_title"><h2><i class="fa fa-th"></i> Module 8 relais du boîtier <small>HW-281, circuit 12 V : IN1-IN8 = relais 8 à 15</small></h2><div class="clearfix"></div></div>
+                <div class="x_content2">
+                    <div class="board-relays">
+                        {% for r in board %}
+                            <div class="board-relay" data-name="{{ r.name }}">
+                                <div class="board-relay-k">K{{ r.k }}</div>
+                                <div class="board-relay-body">
+                                    <strong><i class="fa {{ r.icon }}"></i> {{ r.label }}</strong>
+                                    <span>Relais {{ r.n }} · IN{{ r.k }} ← GPIO {{ r.bcm }} · broche {{ r.pin }}</span>
+                                    {% if r.connector %}<span>NO → connecteur n° {{ r.connector }} {{ r.connector_label }} · broche{{ r.connector_pins|length > 1 ? 's' : '' }} {{ r.connector_pins|join(' et ') }}</span>{% endif %}
+                                </div>
+                                <div class="board-relay-side">
+                                    <span class="board-relay-state is-{{ r.on is null ? 'unknown' : (r.on ? 'on' : 'off') }}">{{ r.on is null ? 'Inconnu' : (r.on ? 'Collé' : 'Repos') }}</span>
+                                    <button type="button" class="btn btn-default btn-sm board-relay-test" data-url="{{ path('relais_test', {name: r.name}) }}"{{ r.on is null ? ' disabled' : '' }}><i class="fa fa-flash"></i> Tester 1 s</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="board-relay-result" aria-live="polite"></p>
+                    <p class="info"><i class="fa fa-info-circle"></i> Pour vérifier le câblage : « Tester 1 s » colle le relais une seconde (clic du relais, voyant du module, appareil alimenté) puis le coupe, quoi qu'il arrive.
+                        Refusé si l'appareil est déjà en marche. Les pompes doseuses et les nourrisseurs se commandent sur leurs pages ; ici, seulement ce test.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var box = document.getElementById('module-relais');
+        if (!box) { return; }
+        var result = box.querySelector('.board-relay-result');
+        function setState(card, on) {
+            var s = card.querySelector('.board-relay-state');
+            s.className = 'board-relay-state is-' + (on === null || on === undefined ? 'unknown' : (on ? 'on' : 'off'));
+            s.textContent = on === null || on === undefined ? 'Inconnu' : (on ? 'Collé' : 'Repos');
+        }
+        box.addEventListener('click', function (e) {
+            var btn = e.target.closest('.board-relay-test');
+            if (!btn) { return; }
+            var card = btn.closest('.board-relay');
+            box.querySelectorAll('.board-relay-test').forEach(function (b) { b.disabled = true; });
+            setState(card, true);
+            result.className = 'board-relay-result';
+            result.textContent = 'Test en cours…';
+            Aqua.post(btn.dataset.url, {}).then(function (res) {
+                setState(card, res.data && typeof res.data === 'object' ? res.data.on : null);
+                result.className = 'board-relay-result ' + (res.ok ? 'is-ok' : 'is-error');
+                result.textContent = Aqua.message(res);
+            }, function () {
+                setState(card, null);
+                result.className = 'board-relay-result is-error';
+                result.textContent = 'Serveur injoignable : le relais est coupé par le watchdog du service GPIO.';
+            }).then(function () {
+                box.querySelectorAll('.board-relay-test').forEach(function (b) { b.disabled = false; });
+            });
+        });
+    });
+    </script>
 {% endblock %}
