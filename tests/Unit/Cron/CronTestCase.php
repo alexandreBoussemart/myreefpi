@@ -59,6 +59,7 @@ abstract class CronTestCase extends TestCase
             'CREATE TABLE feeding_settings (id INTEGER PRIMARY KEY, portion_seconds REAL NOT NULL DEFAULT 3, portion_seconds_coraux REAL NOT NULL DEFAULT 1, skip_date TEXT NULL, pause_minutes INT NOT NULL DEFAULT 3, calm_seconds INT NOT NULL DEFAULT 15, pause_until TEXT NULL, paused_relays TEXT NULL)',
             "CREATE TABLE feeding_schedule (id INTEGER PRIMARY KEY AUTOINCREMENT, feeder INT NOT NULL DEFAULT 1, time TEXT NOT NULL, portions INT NOT NULL DEFAULT 1, days TEXT NOT NULL DEFAULT '1234567', enabled INT NOT NULL DEFAULT 1)",
             "CREATE TABLE feeding_log (id INTEGER PRIMARY KEY AUTOINCREMENT, schedule_id INT NULL, feeder INT NOT NULL DEFAULT 1, created_at TEXT NOT NULL, kind TEXT NOT NULL, portions INT NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, ok INT NOT NULL DEFAULT 1, message TEXT NOT NULL DEFAULT '')",
+            'CREATE TABLE filter_advance (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, step INT NULL, seconds REAL NOT NULL)',
             'CREATE TABLE filter_roll (id INTEGER PRIMARY KEY, changed_at TEXT NULL, advances INT NOT NULL DEFAULT 0, motor_seconds REAL NOT NULL DEFAULT 0, length_m REAL NOT NULL DEFAULT 28, cm_per_s REAL NOT NULL DEFAULT 0)',
             "CREATE TABLE dosing_log (id INTEGER PRIMARY KEY AUTOINCREMENT, pump_id INT NOT NULL, schedule_id INT NULL, created_at TEXT NOT NULL, kind TEXT NOT NULL, ml REAL NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, ok INT NOT NULL DEFAULT 1, message TEXT NOT NULL DEFAULT '')",
         ] as $sql) {

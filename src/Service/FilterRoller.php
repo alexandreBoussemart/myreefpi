@@ -18,8 +18,6 @@ class FilterRoller
     public const DURATION = 'temps_moteur_filtre_rouleau';
     /** niveau haut sans interruption pendant ce délai (s) avant une avance */
     public const DELAY = 'delai_niveau_filtre_rouleau';
-    /** début des messages de journal d'une avance (cron : « … avance du papier n/3 », page : « … avance manuelle ») */
-    public const LOG_PREFIX = 'Filtre à rouleau - avance';
 
     /** durée maximale d'un calibrage (s) ; confirmation manquée au-delà de LOST_SECONDS ⇒ calibrage à refaire */
     public const MAX_CALIBRATION_SECONDS = 60.0;
@@ -33,8 +31,8 @@ class FilterRoller
         private readonly Relay $relay,
         private readonly ConfigRepository $config,
         private readonly LogRepository $logs,
+        private readonly FilterRollRepository $roll,
         ?\Closure $sleep = null,
-        private readonly ?FilterRollRepository $roll = null,
         #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.project_dir%/var/state/filtre-calibrage.json')]
         private readonly string $calibrationFile = '',
     ) {
@@ -61,14 +59,14 @@ class FilterRoller
 
     /**
      * Fait tourner le moteur $seconds secondes : commande renouvelée toutes les 0,5 s (watchdog de 3 s du service GPIO),
-     * moteur coupé quoi qu'il arrive.
+     * moteur coupé quoi qu'il arrive. $step : n° de l'avance automatique (null = manuelle), gardé dans l'historique.
      * @throws \App\Gpio\GpioException
      */
-    public function advance(?float $seconds = null): float
+    public function advance(?float $seconds = null, ?int $step = null): float
     {
         $seconds ??= $this->duration();
         $this->timed->run(self::MOTOR, $seconds);
-        $this->roll?->increment($seconds); // compteur du rouleau (jamais purgé, contrairement au journal)
+        $this->roll->addAdvance($seconds, $step); // historique et compteur du rouleau, indépendants du journal
 
         return $seconds;
     }
@@ -77,20 +75,20 @@ class FilterRoller
     public function advanceManually(): float
     {
         $seconds = $this->advance();
-        $this->logs->log(sprintf('%s manuelle du papier (%s s)', self::LOG_PREFIX, self::seconds($seconds)));
+        $this->logs->log(sprintf('Filtre à rouleau - avance manuelle du papier (%s s)', self::seconds($seconds)));
 
         return $seconds;
     }
 
-    /** @return list<array{created_at: string, message: string}> dernières avances (journal, 30 jours max.) */
+    /** @return list<array{created_at: string, step: ?int, seconds: float}> dernières avances (table filter_advance) */
     public function history(int $limit = 10): array
     {
-        return $this->logs->search(self::LOG_PREFIX, $limit);
+        return $this->roll->advances($limit);
     }
 
     public function countSince(\DateTimeInterface $since): int
     {
-        return $this->logs->countSince(self::LOG_PREFIX, $since);
+        return $this->roll->countAdvancesSince($since);
     }
 
     /** Calibrage en cours (moteur allumé par Start, confirmé récemment) : le cron n'avance pas le papier. */
@@ -146,7 +144,7 @@ class FilterRoller
         $lost = $now - $c['last'] >= self::LOST_SECONDS;
         $end = $lost ? min($now, $c['last'] + 3.0) : min($now, $c['started'] + self::maxSeconds($c['manual'])); // watchdog : 3 s après la dernière confirmation
         $seconds = round(max(0.0, $end - $c['started']), 1);
-        $this->roll?->addSeconds($seconds);
+        $this->roll->addSeconds($seconds);
         if ($c['manual']) {
             $this->logs->log(sprintf('Filtre à rouleau - marche manuelle : moteur %s s%s', number_format($seconds, 1, ',', ''), $lost ? ' (connexion perdue, coupé par sécurité)' : ''));
 

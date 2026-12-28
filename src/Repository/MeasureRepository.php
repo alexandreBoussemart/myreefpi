@@ -143,6 +143,11 @@ final class MeasureRepository
         return (float)$this->db->fetchOne('SELECT COALESCE(SUM(`value`), 0) FROM `data_changement_eau`');
     }
 
+    public function clearWaterChanges(): int
+    {
+        return (int)$this->db->executeStatement('DELETE FROM ' . $this->table(self::WATER_CHANGES));
+    }
+
     public function deleteWaterChange(int $id): void
     {
         $this->db->delete(self::WATER_CHANGES, ['id' => $id]);

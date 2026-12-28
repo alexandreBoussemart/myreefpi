@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Repository\MeasureRepository;
+use App\Repository\FilterRollRepository;
 use App\Repository\OsmoFillRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -18,8 +19,9 @@ final class PurgeCommand extends Command
 {
     public const RETENTION_DAYS = 30;
     public const FILLS_RETENTION_DAYS = 400;
+    public const ADVANCES_RETENTION_DAYS = 400;
 
-    public function __construct(private readonly CronTools $t, private readonly MeasureRepository $measures, private readonly OsmoFillRepository $fills)
+    public function __construct(private readonly CronTools $t, private readonly MeasureRepository $measures, private readonly OsmoFillRepository $fills, private readonly FilterRollRepository $roll)
     {
         parent::__construct();
     }
@@ -32,6 +34,7 @@ final class PurgeCommand extends Command
             }
             $this->measures->purgeOlderThan(new \DateTimeImmutable('-' . self::RETENTION_DAYS . ' days'));
             $this->fills->purgeOlderThan(new \DateTimeImmutable('-' . self::FILLS_RETENTION_DAYS . ' days')); // suivi de l'évaporation : plus d'un an
+            $this->roll->purgeAdvancesOlderThan(new \DateTimeImmutable('-' . self::ADVANCES_RETENTION_DAYS . ' days')); // filtre à rouleau
             $this->t->logs->log(sprintf('Purge automatique : mesures et journaux de plus de %d jours supprimés', self::RETENTION_DAYS));
         } catch (\Throwable $e) {
             $this->t->reportError('purge', $e);

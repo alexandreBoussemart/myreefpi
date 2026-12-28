@@ -100,7 +100,7 @@ for page in PAGES:
     p = Forms()
     p.feed(body)
     for f in p.forms:
-        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or f["id"] in ("actions-rapides", "form-mail", "form-push") or f["action"].endswith("/configuration/statuts") or "/pompes-doseuses/" in f["action"] or "/nourrissage/" in f["action"] or "/home-assistant/" in f["action"]:
+        if f["method"] != "post" or f["action"].startswith("javascript") or "supprimer" in f["action"] or "/logs/vider/" in f["action"] or f["id"] in ("actions-rapides", "form-mail", "form-push") or f["action"].endswith("/configuration/statuts") or "/pompes-doseuses/" in f["action"] or "/nourrissage/" in f["action"] or "/home-assistant/" in f["action"]:
             continue
         st, rbody, h = fetch(urllib.parse.urljoin(BASE + page, f["action"]), dict(f["fields"]))
         check(f"POST {f['action']} (depuis {page})", st in (200, 302) and not errors(rbody), f"{st} {errors(rbody)[:2]}")
@@ -196,6 +196,9 @@ st, body, _ = fetch("/analyse", {"value_ca": "420"})
 check("POST sans jeton CSRF refusé", st == 403, f"{st}")
 st, body, _ = fetch("/changement-eau", {"_token": app_token, "value": "<script>alert(1)</script>"})
 check("valeur non numérique refusée", st == 302)
+# « Vider les logs » : seulement les refus (l'appel réel effacerait l'historique de la base testée)
+check("vider les logs : sans jeton CSRF refusé", fetch("/logs/vider/journal", {})[0] == 403)
+check("vider les logs : lecture seule en GET", fetch("/logs/vider/journal")[0] != 200)
 for gone in ("/budget", "/entretien", "/schema", "/page-inexistante"):
     st, body, h = fetch(gone)
     check(f"page {gone} introuvable : redirigée vers l'accueil", st == 302 and urllib.parse.urlparse(h.get("Location") or "").path.rstrip("/") == urllib.parse.urlparse(BASE).path.rstrip("/"), f"{st} {h.get('Location')}")

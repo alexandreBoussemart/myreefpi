@@ -28,7 +28,7 @@ final class ReservesTest extends CronTestCase
         $this->dosingRepo = new DosingRepository($this->db);
         $this->rollRepo = new FilterRollRepository($this->db);
         $this->dosing = new Dosing($this->dosingRepo, $this->tools->relay, $this->varDir . '/lock', fn() => null);
-        $this->roller = new FilterRoller($this->tools->relay, $this->tools->config, $this->tools->logs, fn() => null, $this->rollRepo, $this->varDir . '/calibrage.json');
+        $this->roller = new FilterRoller($this->tools->relay, $this->tools->config, $this->tools->logs, $this->rollRepo, fn() => null, $this->varDir . '/calibrage.json');
         $this->reserves = new Reserves($this->dosingRepo, $this->rollRepo, $this->roller);
     }
 
@@ -95,6 +95,7 @@ final class ReservesTest extends CronTestCase
         for ($i = 0; $i < 40; $i++) {
             $this->roller->advance();              // 5 s chacune
         }
+        $this->db->executeStatement('UPDATE filter_advance SET created_at = ?', [date('Y-m-d H:i:s', time() - 30 * 86400)]); // étalées : rythme récent nul
         $roll = $this->reserves->roll(new \DateTimeImmutable());
         self::assertSame([28.0, 40, 200.0], [$roll['length_m'], $roll['advances'], $roll['motor_seconds']]);
         self::assertNull($roll['remaining_m'], 'vitesse inconnue : pas de longueur restante');

@@ -193,11 +193,13 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 - Toute modification de schéma/données = nouveau fichier `migrations/AAAA_MM_JJ_NNN_description.sql` (`app:db:migrate` resynchronise ensuite les fichiers `var/status`) (ne jamais modifier une migration déjà appliquée). Une requête se termine par `;` **en fin de ligne** (les `;` dans un texte sont autorisés) ; pas de procédures stockées.
 - Toute nouvelle commande `app:cron:*` est ajoutée automatiquement à `cron_task` (planifiée chaque minute) au démarrage du planificateur ou à l'ouverture de `/crons` (sinon elle ne tourne pas : après un déploiement, redémarrer le planificateur ou ouvrir `/crons`).
 - Ne pas adapter le code au local : passer par `docker/` (config montée, faux GPIO, sondes factices).
-- Pied de page : « v4.2.0 - Copyright © 2027 ».
+- Pied de page : « v4.2.1 - Copyright © 2027 ».
 - **DOCUMENTATION.md à jour à chaque évolution** (demande de l'utilisateur ; c'était README.md avant le 2026-12-18) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles). **README.md** = vitrine pour présenter le projet (captures, en bref, matériel, architecture) : le compléter seulement pour une fonctionnalité majeure ; captures à refaire comme le 2026-12-18 si l'interface change beaucoup.
 
 ## Journal des échanges
 
+- **2026-12-28** — **v4.2.1** : toutes les entrées ci-dessous jusqu'à v4.2.0.
+- **2026-12-28** — **« Vider les logs » sur chaque bloc de la page Logs** (`logs_clear` : toute la table `log`, `log_mail` ou des changements d'eau, avec confirmation), demande de l'utilisateur. Avances du filtre à rouleau désormais dans leur table `filter_advance` (migration 051, reprise du journal, gardées 400 jours) : vider le journal ne les efface plus.
 - **2026-12-28** — **Prise 3 non attribuée** (ex-pompe de brassage 3 ; relais `brassage_3` GPIO 27 toujours câblé et pilotable, `free` dans `Equipment::RELAYS`, retiré des pauses brassage et nourrissage) et **prises 8 / 9 échangées** : 8 = éclairage décante, 9 = éclairage aquarium (demande de l'utilisateur ; remplace les mentions plus anciennes).
 - **2026-12-28** — **« Détail des branchements » retiré de Câblage › GPIO** (demande de l'utilisateur) : lignes de config.txt toujours calculées par `GpioWiring::bootConfig()` et vérifiées par `make deploy`.
 - **2026-12-28** — **Onglets Câblage capteurs et Circuit 12 V supprimés** (demande de l'utilisateur ; circuit 12 V : `git show 146399b:templates/cablage/_12v.html.twig` ; schémas contact sec, DS18B20, détecteur de fuite et sondes pH : voir `git show 146399b:templates/cablage/_capteurs.html.twig`). Broches des capteurs : Câblage › GPIO et Connecteurs.

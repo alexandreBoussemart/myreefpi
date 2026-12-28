@@ -90,6 +90,24 @@ final class ActionController extends AbstractController
         return $this->redirectToRoute('logs');
     }
 
+    /** Page Logs : supprime toutes les lignes d'un bloc (journal, mails ou changements d'eau), pas seulement celles affichées. */
+    #[Route('/logs/vider/{block}', name: 'logs_clear', requirements: ['block' => 'journal|mails|changements-eau'], methods: ['POST'])]
+    public function clearLogs(string $block, MeasureRepository $measures): Response
+    {
+        [$count, $label] = match ($block) {
+            'journal' => [$this->logs->clear(), 'Journal vidé'],
+            'mails' => [$this->logs->clearMails(), 'Log des mails vidé'],
+            default => [$measures->clearWaterChanges(), "Historique des changements d'eau vidé"],
+        };
+        $message = sprintf('%1$s : %2$d ligne%3$s supprimée%3$s.', $label, $count, $count > 1 ? 's' : '');
+        $this->addFlash('success', $message);
+        if ($block !== 'journal') { // le journal qu'on vient de vider reste vide
+            $this->logs->log($message);
+        }
+
+        return $this->redirectToRoute('logs');
+    }
+
     /** Met $type en pause ; message affiché (et journalisé si $log), null si la prise n'a pas pu être coupée. */
     private function pauseOne(string $type, Pauses $pauses, bool $log = true): ?string
     {

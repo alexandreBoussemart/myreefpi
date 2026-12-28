@@ -25,7 +25,7 @@ final class FiltreRouleauCommandTest extends CronTestCase
 
     private function roller(\Closure $sleep): \App\Service\FilterRoller
     {
-        return new \App\Service\FilterRoller($this->tools->relay, $this->tools->config, $this->tools->logs, $sleep);
+        return new \App\Service\FilterRoller($this->tools->relay, $this->tools->config, $this->tools->logs, new \App\Repository\FilterRollRepository($this->db), $sleep);
     }
 
     public function testAdvancesAreLoggedAndCounted(): void
@@ -35,7 +35,12 @@ final class FiltreRouleauCommandTest extends CronTestCase
         (new F($this->tools, $this->sensors, $roller))->tick();
         $roller->advanceManually();
         self::assertSame(2, $roller->countSince(new \DateTimeImmutable('-1 hour')));
-        self::assertStringContainsString('avance manuelle du papier (5 s)', $roller->history()[0]['message']);
+        self::assertSame([[null, 5.0], [1, 5.0]], array_map(fn(array $h) => [$h['step'], $h['seconds']], $roller->history()));
+        self::assertStringContainsString('avance manuelle du papier (5 s)', (string)$this->db->fetchOne('SELECT message FROM log ORDER BY id DESC LIMIT 1'));
+
+        $this->tools->logs->clear(); // « Vider les logs » : l'historique du filtre reste
+        self::assertSame(2, $roller->countSince(new \DateTimeImmutable('-1 hour')));
+        self::assertCount(2, $roller->history());
     }
 
     public function testNoAdvanceDuringPauseAndHighLevelRestartsAfterIt(): void

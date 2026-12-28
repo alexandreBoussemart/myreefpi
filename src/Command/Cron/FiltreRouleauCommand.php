@@ -122,7 +122,7 @@ final class FiltreRouleauCommand extends Command
         if ($this->roller->calibrating()) {
             return; // calibrage Start / Stop en cours depuis la page : le moteur tourne déjà
         }
-        $seconds = $this->roller->advance();
+        $seconds = $this->roller->advance(step: $done + 1);
         $this->t->states->set(E::FILTRE_ROULEAU, self::ADVANCE_STATES[$done + 1], false, sprintf(
             'Filtre à rouleau - avance du papier %d/%d (%s s)',
             $done + 1,

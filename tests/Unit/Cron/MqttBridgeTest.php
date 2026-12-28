@@ -49,7 +49,7 @@ final class MqttBridgeTest extends CronTestCase
             $this->tools->status,
             $this->tools->logs,
             new Feeding(new FeedingRepository($this->db), $relay, $this->tools->timers, $record, fn() => null),
-            new FilterRoller($relay, $this->tools->config, $this->tools->logs, $record, new FilterRollRepository($this->db), $this->varDir . '/calibrage.json'),
+            new FilterRoller($relay, $this->tools->config, $this->tools->logs, new FilterRollRepository($this->db), $record, $this->varDir . '/calibrage.json'),
             new Dosing(new DosingRepository($this->db), $relay, $this->varDir . '/lock', $record),
             $this->tools->config,
             new MqttConfigRepository($this->db),

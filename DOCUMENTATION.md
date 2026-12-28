@@ -2,7 +2,7 @@
 
 Documentation complète, page par page, et guide technique. Présentation et captures d'écran : [README](README.md).
 
-Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs (poissons et coraux), filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.2.0**.
+Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs (poissons et coraux), filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.2.1**.
 
 **Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · three.js · Docker.
 

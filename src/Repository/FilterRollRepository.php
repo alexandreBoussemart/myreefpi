@@ -7,6 +7,7 @@ use Doctrine\DBAL\Connection;
 /**
  * Rouleau de papier du filtre (table filter_roll, une ligne) : avances et secondes de moteur depuis la pose du rouleau,
  * longueur d'un rouleau neuf (m, 28 par défaut) et vitesse du papier (cm par seconde de moteur, 0 = à calibrer).
+ * Historique des avances : table filter_advance (une ligne par avance, indépendante du journal).
  * @phpstan-type Roll array{changed_at: ?string, advances: int, motor_seconds: float, length_m: float, cm_per_s: float}
  */
 class FilterRollRepository
@@ -31,11 +32,34 @@ class FilterRollRepository
         ];
     }
 
-    /** Une avance de $seconds secondes de moteur. */
-    public function increment(float $seconds): void
+    /** Une avance de $seconds secondes de moteur ; $step = n° de l'avance automatique, null = manuelle. */
+    public function addAdvance(float $seconds, ?int $step = null): void
     {
+        $this->db->insert('filter_advance', ['created_at' => date('Y-m-d H:i:s'), 'step' => $step, 'seconds' => round($seconds, 1)]);
         $this->ensure();
         $this->db->executeStatement('UPDATE `filter_roll` SET `advances` = `advances` + 1, `motor_seconds` = `motor_seconds` + ? WHERE `id` = 1', [round($seconds, 1)]);
+    }
+
+    /**
+     * Dernières avances, de la plus récente à la plus ancienne.
+     * @return list<array{created_at: string, step: ?int, seconds: float}>
+     */
+    public function advances(int $limit = 10): array
+    {
+        return array_map(
+            fn(array $r) => ['created_at' => (string)$r['created_at'], 'step' => $r['step'] === null ? null : (int)$r['step'], 'seconds' => (float)$r['seconds']],
+            $this->db->fetchAllAssociative('SELECT `created_at`, `step`, `seconds` FROM `filter_advance` ORDER BY `id` DESC LIMIT ' . max(1, $limit))
+        );
+    }
+
+    public function countAdvancesSince(\DateTimeInterface $since): int
+    {
+        return (int)$this->db->fetchOne('SELECT count(*) FROM `filter_advance` WHERE `created_at` >= ?', [$since->format('Y-m-d H:i:s')]);
+    }
+
+    public function purgeAdvancesOlderThan(\DateTimeInterface $limit): int
+    {
+        return (int)$this->db->executeStatement('DELETE FROM `filter_advance` WHERE `created_at` < ?', [$limit->format('Y-m-d H:i:s')]);
     }
 
     /** Papier déroulé hors avance (calibrage). */

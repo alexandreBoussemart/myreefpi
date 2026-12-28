@@ -2808,6 +2808,9 @@ html[data-theme="dark"] {
   .water-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
+// page Logs : « Vider les logs » à droite du titre de chaque bloc
+.log-clear { float: right; .btn { margin: 0 0 6px; } }
+
 // === Réglages modifiés, pas encore enregistrés (unsaved.js, formulaires data-unsaved) =====================
 .form-group { transition: background 0.25s ease, box-shadow 0.25s ease; }
 form[data-unsaved] .form-group { padding-top: 9px; padding-bottom: 9px; margin-bottom: 4px; } // place pour la surbrillance, sans décalage quand elle apparaît
