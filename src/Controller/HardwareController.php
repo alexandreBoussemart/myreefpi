@@ -12,6 +12,7 @@ use App\Repository\SensorConfigRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Gpio\GpioException;
 use App\Service\Relay;
+use App\Service\RelayTest;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,9 +27,9 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HardwareController extends AbstractController
 {
     #[Route('/relais', name: 'relais', methods: ['GET'])]
-    public function relays(Relay $relay, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    public function relays(Relay $relay, RelayTest $tests, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
-        return $this->render('relais/index.html.twig', ['sockets' => $relay->sockets(), 'board' => $relay->board(self::gpioConfig($projectDir))]);
+        return $this->render('relais/index.html.twig', ['sockets' => $tests->sockets($relay->sockets()), 'board' => $relay->board(self::gpioConfig($projectDir))]);
     }
 
     /**
@@ -66,6 +67,45 @@ final class HardwareController extends AbstractController
     private static function gpioConfig(string $projectDir): array
     {
         return json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** Test direct d'une prise automatique (chauffage, écumeur) : agit sur le relais, automatisme suspendu 5 min. */
+    #[Route('/relais/{name}/essai/{action}', name: 'relais_essai', requirements: ['name' => 'chauffage|ecumeur', 'action' => 'on|off'], methods: ['POST'])]
+    public function directTest(string $name, string $action, Request $request, Relay $relay, RelayTest $tests, LogRepository $logs): Response
+    {
+        $ok = true;
+        try {
+            $until = $tests->switch($name, $action === 'on', new \DateTimeImmutable());
+            $message = sprintf('Test de la prise %s : %s, automatisme suspendu jusqu\'à %s.', Equipment::relayLabel($name), $action === 'on' ? 'allumée' : 'éteinte', $until->format('H:i'));
+            $logs->log($message);
+        } catch (GpioException $e) {
+            $ok = false;
+            $message = $e->getMessage();
+        }
+        if ($request->isXmlHttpRequest()) {
+            $socket = array_values(array_filter($tests->sockets($relay->sockets()), fn(array $s) => $s['name'] === $name))[0];
+
+            return $this->json(['ok' => $ok, 'message' => $message, 'on' => $socket['on'], 'text' => $socket['text']], $ok ? Response::HTTP_OK : Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+        $this->addFlash($ok ? 'success' : 'error', $message);
+
+        return $this->redirectToRoute('relais');
+    }
+
+    /** Fin des tests directs : prises remises comme avant, automatismes repris. */
+    #[Route('/relais/essai/fin', name: 'relais_essai_fin', methods: ['POST'])]
+    public function endDirectTest(RelayTest $tests, LogRepository $logs): Response
+    {
+        try {
+            $done = $tests->finish();
+            $message = $done === [] ? 'Aucun test en cours.' : 'Automatisme repris : ' . implode(', ', array_map(Equipment::relayLabel(...), $done)) . '.';
+            $logs->log($message);
+            $this->addFlash('success', $message);
+        } catch (GpioException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('relais');
     }
 
     /** Allume / éteint une prise. En AJAX (boutons des prises) : réponse JSON avec l'état réel relu auprès du service GPIO. */

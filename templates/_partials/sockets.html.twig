@@ -16,21 +16,24 @@
                 {% set state = s.on is same as(null) ? 'unknown' : (s.on ? 'on' : 'off') %}
                 <div class="socket is-{{ state }}" role="listitem" data-name="{{ s.name }}">
                     <span class="socket-number{{ s.dc12v ? ' is-12v' }}">{{ s.dc12v ? '12 V' : loop.index }}</span>
-                    {% if s.switch %}
+                    {% if s.test ?? false %}
+                        <span class="socket-auto" title="Test direct : le bouton agit sur le relais et suspend l'automatisme pendant 5 minutes.">test</span>
+                    {% elseif s.switch %}
                         <span class="socket-auto" title="Le bouton met l'écumeur en marche ou l'arrête ; en marche, le {{ s.auto }} allume la prise si le niveau du godet est OK et hors pause.">auto</span>
                     {% elseif s.auto %}
                         <span class="socket-auto" title="Pilotée automatiquement ({{ s.auto }}) : un changement manuel peut être annulé au passage suivant du cron.">auto</span>
                     {% endif %}
                     <i class="fa {{ s.icon }} socket-icon" aria-hidden="true"></i>
                     <span class="socket-label">{{ s.label }}</span>
+                    {% set route = (s.test ?? false) ? 'relais_essai' : 'relais_switch' %}
                     <form method="post" class="socket-form" data-no-loader
-                          action="{{ path('relais_switch', {name: s.name, action: s.on ? 'off' : 'on'}) }}"
-                          data-url-on="{{ path('relais_switch', {name: s.name, action: 'on'}) }}"
-                          data-url-off="{{ path('relais_switch', {name: s.name, action: 'off'}) }}">
+                          action="{{ path(route, {name: s.name, action: s.on ? 'off' : 'on'}) }}"
+                          data-url-on="{{ path(route, {name: s.name, action: 'on'}) }}"
+                          data-url-off="{{ path(route, {name: s.name, action: 'off'}) }}">
                         {{ include('_partials/csrf.html.twig') }}
                         <button type="submit" class="socket-toggle" role="switch"
                                 aria-checked="{{ s.on ? 'true' : 'false' }}" {{ state == 'unknown' ? 'disabled' }}
-                                aria-label="{{ s.label }} : {{ s.switch ? (s.on ? 'arrêter' : 'mettre en marche') : (s.on ? 'éteindre' : 'allumer') }}">
+                                aria-label="{{ s.label }} : {{ s.switch and not (s.test ?? false) ? (s.on ? 'arrêter' : 'mettre en marche') : (s.on ? 'éteindre' : 'allumer') }}">
                             <span class="socket-switch" aria-hidden="true"></span>
                             <span class="socket-state">{{ s.text }}</span>
                         </button>

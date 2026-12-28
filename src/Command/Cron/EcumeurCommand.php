@@ -6,6 +6,7 @@ use App\Domain\Equipment as E;
 use App\Domain\Levels;
 use App\Gpio\GpioException;
 use App\Service\LevelSensors;
+use App\Service\RelayTest;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -25,23 +26,7 @@ final class EcumeurCommand extends Command
             if ($this->t->skipEquipment(E::ECUMEUR, E::CONTROLE_ECUMEUR, 'Écumeur')) {
                 return Command::SUCCESS;
             }
-            $this->t->untilEndOfMinute(function () {
-                if ($this->t->timers->has(E::ECUMEUR)) {
-                    $this->t->relay->off('ecumeur');
-                    $this->t->activity->touch(E::CONTROLE_ECUMEUR);
-                    $this->t->states->set(E::ECUMEUR, 'state_97', false, 'Écumeur - Pause timer');
-
-                    return;
-                }
-                $this->readLevel();
-                $this->t->activity->touch(E::CONTROLE_ECUMEUR);
-
-                $run = $this->t->status->isEnabled('on_off_ecumeur')
-                    && !$this->t->states->isIn(E::OSMOLATEUR, ['state_1'])   // niveau d'eau trop haut
-                    && $this->t->states->isIn(E::ECUMEUR, ['state_2']);       // godet OK
-                $run ? $this->t->relay->on('ecumeur') : $this->t->relay->off('ecumeur');
-                usleep(500_000);
-            }, 120, 0);
+            $this->t->untilEndOfMinute($this->tick(...), 120, 0);
         } catch (\Throwable $e) {
             $this->t->relay->tryOff('ecumeur');
             try {
@@ -56,6 +41,41 @@ final class EcumeurCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /** Un passage : pause, godet, puis relais. */
+    public function tick(): void
+    {
+        if ($this->testing()) {
+            $this->t->activity->touch(E::CONTROLE_ECUMEUR);
+            usleep(500_000);
+
+            return;
+        }
+        if ($this->t->timers->has(E::ECUMEUR)) {
+            $this->t->relay->off('ecumeur');
+            $this->t->activity->touch(E::CONTROLE_ECUMEUR);
+            $this->t->states->set(E::ECUMEUR, 'state_97', false, 'Écumeur - Pause timer');
+
+            return;
+        }
+        $this->readLevel();
+        $this->t->activity->touch(E::CONTROLE_ECUMEUR);
+
+        if ($this->testing()) {
+            return; // test commencé pendant la lecture du godet (2 s)
+        }
+        $run = $this->t->status->isEnabled('on_off_ecumeur')
+            && !$this->t->states->isIn(E::OSMOLATEUR, ['state_1'])   // niveau d'eau trop haut
+            && $this->t->states->isIn(E::ECUMEUR, ['state_2']);       // godet OK
+        $run ? $this->t->relay->on('ecumeur') : $this->t->relay->off('ecumeur');
+        usleep(500_000);
+    }
+
+    /** test direct de la prise en cours (page Relais) : le cron ne touche pas au relais */
+    private function testing(): bool
+    {
+        return $this->t->timers->has(RelayTest::timer('ecumeur'));
     }
 
     private function readLevel(): void

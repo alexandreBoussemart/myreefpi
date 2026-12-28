@@ -4,6 +4,7 @@ namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
 use App\Gpio\GpioException;
+use App\Service\RelayTest;
 
 /**
  * Sécurité chauffage (appelée par app:cron:temperature à chaque mesure valide) : relais du chauffage coupé
@@ -24,6 +25,9 @@ final class HeaterSafety
 
     public function apply(float $temperature): void
     {
+        if ($this->t->timers->has(RelayTest::timer(self::RELAY))) {
+            return; // test direct depuis la page Relais (5 min) : la sécurité reprend à la mesure suivante
+        }
         $cutBySafety = $this->t->states->isIn(E::CHAUFFAGE, ['state_1']);
         try {
             if (!$this->t->status->isEnabled(self::STATUS)) {

@@ -69,7 +69,8 @@ final class Pauses
      */
     public function resumeExpired(\DateTimeInterface $now): array
     {
-        $types = $this->timers->expired($now);
+        // les tests de prises (RelayTest, même table) ont leur propre fin
+        $types = array_values(array_filter($this->timers->expired($now), fn(string $t) => isset(E::PAUSABLE[$t])));
         foreach ($types as $type) {
             $this->resume($type);
         }
