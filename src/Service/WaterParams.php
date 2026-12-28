@@ -59,7 +59,7 @@ final class WaterParams
 
     /**
      * État d'une valeur (ok / low / high / warn) et positions sur la jauge (en % de l'échelle suggérée).
-     * @return array{state: string, gauge: array{value: float, from: float, to: float}}
+     * @return array{state: string, gauge: array{value: float, from: float, to: float, min: float, max: float}} min / max : bornes de la zone cible
      */
     public static function assess(string $type, float $value): array
     {
@@ -74,14 +74,18 @@ final class WaterParams
             $warn !== null && $value > $warn => 'warn',
             default => 'ok',
         };
+        $zoneMin = (float)($min ?? $scaleMin);
+        $zoneMax = (float)($warn ?? $max ?? $scaleMax);
         $percent = static fn(float $v) => round(max(0, min(100, ($v - $scaleMin) * 100 / ($scaleMax - $scaleMin))), 1);
 
         return [
             'state' => $state,
             'gauge' => [
                 'value' => $percent($value),
-                'from' => $percent((float)($min ?? $scaleMin)),
-                'to' => $percent((float)($warn ?? $max ?? $scaleMax)),
+                'from' => $percent($zoneMin),
+                'to' => $percent($zoneMax),
+                'min' => $zoneMin,
+                'max' => $zoneMax,
             ],
         ];
     }

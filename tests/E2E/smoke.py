@@ -155,7 +155,7 @@ st, body, _ = fetch("/configuration/iphone/test", {"push_server": "https://ntfy.
 check("notification iPhone : sujet invalide refusé", st == 400 and "Sujet invalide" in body, f"{st} {body[:120]}")
 
 st, body, _ = fetch("/urgence")
-check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"' in body, body[:120])
+check("LED d'urgence : état JSON", st == 200 and '"level"' in body and '"tasks"' in body and '"disabled"' in body, body[:120])
 st, body, _ = fetch("/relais")
 check("Relais : module 8 relais du boîtier (K1 à K8)", st == 200 and body.count('class="board-relay"') == 8 and "K8" in body, f"{st}")
 st, body, _ = fetch("/relais/nourrisseur_coraux/test", {}, hdr)

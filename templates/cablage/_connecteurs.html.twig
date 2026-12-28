@@ -1,4 +1,4 @@
-{# Onglet « Connecteurs » : connecteurs aviation GX-12 en façade du boîtier du Pi (connectors = Connectors::all(), lookalikes = Connectors::lookalikes()). #}
+{# Onglet « Connecteurs » : connecteurs aviation GX-12 en façade du boîtier du Pi (connectors = Connectors::all()). #}
 {% macro face(c, kinds) %}
     <svg class="gx-face" viewBox="-60 -60 120 120" role="img" aria-label="Face du connecteur GX-12 {{ c.count }} broches : {{ c.label }}">
         {# écrou hexagonal, bague filetée, isolant, ergot de détrompage en haut #}
@@ -52,49 +52,12 @@
                     <tr>
                         <td><span class="gx-dot is-num" style="background: {{ p.color }}">{{ p.n }}</span></td>
                         <td><strong>{{ p.role }}</strong></td>
-                        <td>{{ p.box }}</td>
-                        <td>{{ p.device }}</td>
+                        <td data-side="Boîtier">{{ p.box }}</td>
+                        <td data-side="Appareil">{{ p.device }}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     {% endfor %}
-</div>
-
-<div class="row">
-    <div class="col-md-6 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title"><h2><i class="fa fa-exclamation-triangle"></i> Détrompage <small>ne jamais brancher du 12 V sur un GPIO</small></h2><div class="clearfix"></div></div>
-            <div class="x_content2">
-                <ol class="relay-steps">
-                    <li><strong>Paires standard partout</strong> : <strong>embase mâle</strong> sur le boîtier, fiche femelle côté câble, pour les {{ connectors|length }} connecteurs (ils sont branchés une fois pour toutes). Tous en <strong>4 broches</strong> sauf les 2 rallonges (<strong>7 broches</strong>) : deux références à acheter, mais presque tous s'enfichent les uns dans les autres, et les broches des connecteurs sous tension sont à nu boîtier débranché.</li>
-                    <li><strong>Même nombre de broches</strong> : ces connecteurs sont enfichables entre eux. Chaque trou de la façade porte son <strong>numéro gravé</strong> (celui de la carte ci-dessus) : écrire le même numéro sur le câble, près de la fiche, <strong>avant le premier branchement</strong>. Groupes à ne pas confondre :
-                        <ul class="gx-groups">
-                            {% for g in lookalikes %}
-                                <li><span class="gx-badge{{ g.mixed ? ' is-powered' : '' }}">{{ g.count }} broches</span> {{ g.labels|join(', ') }}{% if g.mixed %} <em>(mélange sous tension et capteurs : une erreur envoie du 12 V sur un GPIO)</em>{% endif %}</li>
-                            {% endfor %}
-                        </ul>
-                    </li>
-                    <li><strong>Ordre des broches</strong>, choisi pour qu'une interversion soit sans danger : sur les connecteurs 12 V, le <strong>− 12 V est toujours en broche 1</strong> et le + en broche 2 ; un capteur à 2 fils est sur les <strong>broches 3 (entrée) et 4 (GND)</strong>, les broches 1 et 2 non câblées ; une sonde de température : 1 = 3,3 V, 3 = DATA, 4 = GND, rien en 2. Un appareil 12 V à 2 fils branché sur un capteur à 2 fils (ou l'inverse) ne touche que des broches non câblées. Restent dangereux : les connecteurs 4 broches entièrement câblés (filtre, doseuses, fuite, pH / I²C, bailling). Les 2 rallonges ont le même brochage (1 = GND, 2 = + 5 V, 3 à 7 = IN) : les intervertir est sans danger électrique, mais ce sont alors les mauvaises prises qui s'allument : <strong>numéro sur chaque câble</strong>. Les sondes de température (eau et air) sont câblées à l'identique : les intervertir est sans risque (chaque sonde est reconnue par son identifiant).</li>
-                    <li>Ne jamais brancher ou débrancher un connecteur <strong>boîtier sous tension</strong> (broches mâles à nu) ni un connecteur 12 V <strong>appareil en marche</strong> : couper le relais ou l'alimentation avant (étincelle sur les contacts).</li>
-                </ol>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-sm-12 col-xs-12">
-        <div class="x_panel">
-            <div class="x_title"><h2><i class="fa fa-wrench"></i> Montage <small>boîtier, câbles et masses</small></h2><div class="clearfix"></div></div>
-            <div class="x_content2">
-                <ol class="relay-steps">
-                    <li><strong>Perçage</strong> : embase GX-12 = trou de <strong>12 mm</strong>, écrou par l'intérieur ; prévoir ~25 mm entre deux embases pour serrer les bagues.</li>
-                    <li><strong>Intensité</strong> : environ 5 A par contact (selon le fabricant), largement assez pour les moteurs et pompes 12 V. Les pompes doseuses ne tournent jamais ensemble : le − commun ne porte qu'un moteur à la fois.</li>
-                    <li><strong>Soudure</strong> : souder chaque fil sur sa cosse, gaine thermorétractable sur chaque cosse, puis serrer le presse-étoupe de la fiche sur la gaine du câble.</li>
-                    <li><strong>Masses</strong> : chaque connecteur de capteur a <strong>sa broche GND du Pi</strong>, reliée par un fil direct (la broche indiquée ; pas de bornier de masse commun : moins de parasites sur les entrées). 7 GND pour les capteurs, par ordre de priorité, la 8e (broche 39) pour les modules relais. Le − 12 V n'est pas une masse du Pi : il reste sur l'alimentation 12 V.</li>
-                    <li><strong>Câbles des capteurs</strong> : torsadés ou blindés au-delà de 2 m, à l'écart des câbles 230 V ; la résistance de 4,7 kΩ du bus 1-Wire est <strong>dans le boîtier</strong>, une seule pour les deux sondes.</li>
-                    <li><strong>Sondes pH / ORP / salinité</strong> : 4 broches (SDA, SCL, + 3,3 V, GND) vers les cartes isolées, câble court (moins de 50 cm) ; ce sont les câbles BNC des sondes qui peuvent être longs.</li>
-                </ol>
-            </div>
-        </div>
-    </div>
 </div>

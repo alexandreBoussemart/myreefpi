@@ -18,7 +18,7 @@ imprimés en 3D.
 | | |
 |---|---|
 | 🌡️ **Surveille** | eau, air et CPU du Pi, niveaux (osmolateur, cuve, écumeur, refuge, 3 bidons Balling), fuite, évaporation, espace disque, alimentation du Pi |
-| ⚙️ **Pilote** | 15 relais. **7 prises 230 V** : brassage 1 à 3, pompe du refuge, chauffage, écumeur, remontée. **8 sorties 12 V** : pompe de l'osmolateur, éclairage du refuge, moteur du filtre, 3 pompes doseuses, 2 nourrisseurs |
+| ⚙️ **Pilote** | 15 relais. **7 prises 230 V** : brassage 1 et 2, une non attribuée, pompe du refuge, chauffage, écumeur, remontée. **8 sorties 12 V** : pompe de l'osmolateur, éclairage du refuge, moteur du filtre, 3 pompes doseuses, 2 nourrisseurs |
 | 🧪 **Suit** | analyses d'eau (Ca, KH, Mg, densité, NO₃, PO₄, K) avec cibles et tendances, entretien, réserves des bidons et du rouleau de papier |
 | 🔔 **Prévient** | voyant d'urgence dans la barre du haut de l'appli, To Do list, mails (rapport de 8 h, relances), notifications iPhone (heures calmes), Home Assistant, Google Home |
 | 🛡️ **Protège** | sécurités matérielles : relais au repos si le Pi s'arrête, watchdogs de 3 à 15 s, coupure du chauffage, trop-plein du refuge |

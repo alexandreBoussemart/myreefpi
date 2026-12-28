@@ -12,13 +12,7 @@
                     <a href="#cablage-prises" aria-controls="cablage-prises" role="tab" data-toggle="tab"><i class="fa fa-plug"></i> Câblage prises</a>
                 </li>
                 <li role="presentation">
-                    <a href="#cablage-12v" aria-controls="cablage-12v" role="tab" data-toggle="tab"><i class="fa fa-bolt"></i> Circuit 12 V</a>
-                </li>
-                <li role="presentation">
                     <a href="#cablage-relais" aria-controls="cablage-relais" role="tab" data-toggle="tab"><i class="fa fa-toggle-on"></i> Câblage relais</a>
-                </li>
-                <li role="presentation">
-                    <a href="#cablage-capteurs" aria-controls="cablage-capteurs" role="tab" data-toggle="tab"><i class="fa fa-sliders"></i> Câblage capteurs</a>
                 </li>
                 <li role="presentation">
                     <a href="#cablage-connecteurs" aria-controls="cablage-connecteurs" role="tab" data-toggle="tab"><i class="fa fa-dot-circle-o"></i> Connecteurs</a>
@@ -34,14 +28,8 @@
         <div role="tabpanel" class="tab-pane" id="cablage-prises">
             {{ include('cablage/_prises.html.twig') }}
         </div>
-        <div role="tabpanel" class="tab-pane" id="cablage-12v">
-            {{ include('cablage/_12v.html.twig') }}
-        </div>
         <div role="tabpanel" class="tab-pane" id="cablage-relais">
             {{ include('cablage/_relais.html.twig') }}
-        </div>
-        <div role="tabpanel" class="tab-pane" id="cablage-capteurs">
-            {{ include('cablage/_capteurs.html.twig') }}
         </div>
         <div role="tabpanel" class="tab-pane" id="cablage-connecteurs">
             {{ include('cablage/_connecteurs.html.twig') }}

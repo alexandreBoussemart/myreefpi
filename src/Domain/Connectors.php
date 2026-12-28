@@ -184,30 +184,6 @@ final class Connectors
     }
 
     /**
-     * Connecteurs de même nombre de broches : toutes les paires GX-12 sont standard (embase mâle sur le boîtier),
-     * ils sont donc enfichables l'un dans l'autre et à repérer. mixed = le groupe mêle sous tension et contact sec.
-     * @param list<array<string, mixed>> $connectors résultat de all()
-     * @return list<array{count: int, mixed: bool, labels: list<string>}>
-     */
-    public static function lookalikes(array $connectors): array
-    {
-        $groups = [];
-        foreach ($connectors as $c) {
-            $groups[$c['count']][] = $c;
-        }
-        ksort($groups);
-        $result = [];
-        foreach ($groups as $count => $group) {
-            if (count($group) > 1) {
-                $powered = array_unique(array_column($group, 'powered'));
-                $result[] = ['count' => (int)$count, 'mixed' => count($powered) > 1, 'labels' => array_column($group, 'label')];
-            }
-        }
-
-        return $result;
-    }
-
-    /**
      * Positions des broches sur la face (vue de face, ergot en haut), repère centré, rayon 18.
      * 2 à 5 broches en cercle, 6 et 7 : 5 ou 6 autour + 1 au centre.
      * @return list<array{x: float, y: float}>

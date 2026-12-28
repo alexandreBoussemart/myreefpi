@@ -68,7 +68,7 @@ final class GpioWiring
         10 => ['type' => self::TYPE_RELAY, 'bcm' => 15, 'label' => 'Relais 12 (12 V) : Pompe doseuse 2', 'detail' => 'Entrée IN du module relais 12, borne NO : + 12 V coupé au repos (Pi éteint) ; watchdog 3 s', 'gpio' => 'dose_2'],
         11 => ['type' => self::TYPE_RELAY, 'bcm' => 17, 'label' => 'Prise 4 : Pompe du refuge', 'detail' => 'Entrée IN du module relais 4, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'pompe_refuge'],
         12 => ['type' => self::TYPE_SENSOR, 'bcm' => 18, 'label' => 'Écumeur : niveau du godet', 'detail' => 'Entrée pull-up ; 0 = godet trop plein', 'gpio' => 'ecumeur_godet'],
-        13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 3 : Pompe de brassage 3', 'detail' => 'Entrée IN du module relais 3, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
+        13 => ['type' => self::TYPE_RELAY, 'bcm' => 27, 'label' => 'Prise 3 (non attribuée)', 'detail' => 'Entrée IN du module relais 3, borne NC : prise alimentée au repos (Pi éteint)', 'gpio' => 'brassage_3'],
         14 => ['type' => self::TYPE_GROUND, 'label' => 'Masse écumeur', 'detail' => 'Masse directe n° 6 : deuxième fil du flotteur du godet de l\'écumeur (broche 12)'],
         15 => ['type' => self::TYPE_SENSOR, 'bcm' => 22, 'label' => 'Bailling : capteur 3', 'detail' => 'Entrée pull-up ; 0 = niveau bas', 'gpio' => 'bailling_3'],
         16 => ['type' => self::TYPE_SENSOR, 'bcm' => 23, 'label' => 'Osmolateur : niveau trop haut', 'detail' => 'Entrée pull-up ; 1 = niveau trop haut', 'gpio' => 'osmolateur_trop_haut'],
@@ -134,7 +134,7 @@ final class GpioWiring
                 'bcm' => $relay['pin'],
                 'pin' => self::physicalPin($relay['pin']),
                 'auto' => $equipment['auto'] ?? null,
-                'free' => str_starts_with($name, 'prise_'),
+                'free' => !empty($equipment['free']),
             ];
         }
         usort($sockets, fn(array $a, array $b) => $a['n'] <=> $b['n']);
@@ -218,37 +218,6 @@ final class GpioWiring
         $index = array_search($pin, array_keys(self::SENSOR_GROUNDS), true);
 
         return $index === false ? null : $index + 1;
-    }
-
-    /**
-     * Capteurs de niveau / contacts (onglet « Câblage capteurs ») : broche du signal, masse dédiée, sens réglé.
-     * @param array<string, int> $inputs entrées de config/gpio.json
-     * @param array<string, bool> $inversions sens inversé par capteur (page Capteurs)
-     * @return list<array{name: string, label: string, alert: string, bcm: int, pin: int, ground: int, closed_means: string, open_means: string}>
-     */
-    public static function sensors(array $inputs, array $inversions): array
-    {
-        $sensors = [];
-        foreach (Levels::SENSORS as $name => $sensor) {
-            if (!isset($inputs[$name])) {
-                continue;
-            }
-            $pin = self::physicalPin($inputs[$name]);
-            // valeur brute qui signale l'alerte : 0 = contact fermé
-            $alertRaw = !empty($inversions[$name]) ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
-            $sensors[] = [
-                'name' => $name,
-                'label' => $sensor['label'],
-                'alert' => $sensor['alert'],
-                'bcm' => $inputs[$name],
-                'pin' => $pin,
-                'ground' => self::sensorGround($name),
-                'closed_means' => $alertRaw === 0 ? $sensor['alert'] : $sensor['ok'],
-                'open_means' => $alertRaw === 0 ? $sensor['ok'] : $sensor['alert'],
-            ];
-        }
-
-        return $sensors;
     }
 
     /** Broche physique (1 à 40) d'un numéro BCM. */

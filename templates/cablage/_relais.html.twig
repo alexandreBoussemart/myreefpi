@@ -1,4 +1,4 @@
-{# Onglet « Câblage relais » : un module 1 relais 5 V JQC3F-05VDC-C (VCC / GND / IN) par prise sur relais (sockets = GpioWiring::sockets()) ; relais 12 V : module 8 relais (onglet Circuit 12 V). #}
+{# Onglet « Câblage relais » : un module 1 relais 5 V JQC3F-05VDC-C (VCC / GND / IN) par prise sur relais (sockets = GpioWiring::sockets()) ; relais 12 V : module 8 relais. #}
 <div class="row">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
@@ -107,7 +107,7 @@
                         Les {{ sockets|length }} modules se câblent en parallèle sur un bornier + 5 V et un bornier masse.</li>
                     <li><strong>Côté 230 V (borne de gauche)</strong> : la phase L de l'arrivée sur <code>COM</code> ; la borne <code>NC</code> (ou <code>NO</code> selon le tableau) vers la phase de la prise.
                         Le neutre et la terre vont directement à la prise, sans passer par le relais.</li>
-                    <li><strong>Relais 12 V ({{ dc12v|first.n }} à {{ dc12v|last.n }})</strong> : sur le <strong>module 8 relais</strong> du boîtier (actif à l'état bas), voir l'onglet « Circuit 12 V ».</li>
+                    <li><strong>Relais 12 V ({{ dc12v|first.n }} à {{ dc12v|last.n }})</strong> : sur le <strong>module 8 relais</strong> du boîtier (actif à l'état bas), + 12 V sur COM, NO vers le + de l'appareil.</li>
                     <li><strong>Rallonges</strong> : dans une multiprise, les 5 prises sont reliées entre elles. Il faut que la phase de chaque prise sur relais (1 à 7) soit séparée
                         (une phase par relais), sinon un relais commande toute la rallonge. Neutre et terre peuvent rester communs.</li>
                     <li><strong>Mise en service</strong> : avant de brancher le 230 V, vérifier chaque module à vide avec <code>make pi-gpio</code> / la page Relais (LED et « clic » du relais),
@@ -128,7 +128,7 @@
                         {% set is12v = s.n > sockets|length %}
                         <tr>
                             <td><span class="strip-number is-static{{ is12v ? ' is-12v' }}">{{ s.n }}</span> {{ is12v ? 'circuit 12 V' : 'rallonge ' ~ (((s.n - 1) // 5) + 1) }}</td>
-                            <td><i class="fa {{ s.icon }}"></i> {{ s.free ? 'Libre' : s.label }}</td>
+                            <td><i class="fa {{ s.icon }}"></i> {{ s.free ? 'Non attribuée' : s.label }}</td>
                             <td>GPIO {{ s.bcm }} (broche {{ s.pin }})</td>
                             <td><span class="strip-contact is-{{ s.contact|lower }}">{{ s.contact }}</span></td>
                             <td>{{ s.contact == 'NC' ? 'Alimentée' : 'Coupée' }}</td>

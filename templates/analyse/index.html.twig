@@ -32,6 +32,10 @@
                                         <span class="water-gauge-zone" style="left: {{ s.gauge.from }}%; width: {{ s.gauge.to - s.gauge.from }}%"></span>
                                         <span class="water-gauge-dot" style="left: {{ s.gauge.value }}%"></span>
                                     </div>
+                                    <div class="water-gauge-limits" aria-hidden="true">
+                                        <span{{ s.gauge.from == 0 ? ' class="is-start"' }} style="left: {{ s.gauge.from }}%">{{ s.gauge.min|num }}</span>
+                                        <span style="left: {{ s.gauge.to }}%">{{ s.gauge.max|num }}</span>
+                                    </div>
                                     <div class="water-meta">
                                         <span class="water-date" title="{{ s.date }}"><i class="fa fa-clock-o"></i> {{ s.date }}</span>
                                         {% if s.diff is not null %}

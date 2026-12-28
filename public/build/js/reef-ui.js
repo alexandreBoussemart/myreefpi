@@ -93,6 +93,25 @@
             li.textContent = text;
             return li;
         }
+        // fonctions désactivées : liste refaite seulement si elle a changé (un lien peut être survolé)
+        function disabled(features) {
+            var off = document.getElementById('reef-off'), list = off.querySelector('.reef-off-list');
+            var labels = features.map(function (f) { return f.label; }).join('\n');
+            if (labels === Array.prototype.map.call(list.children, function (li) { return li.textContent; }).join('\n')) {
+                return;
+            }
+            off.hidden = !features.length;
+            off.querySelector('.reef-off-count').textContent = features.length;
+            off.querySelector('.reef-off-button').setAttribute('aria-label', 'Fonctions désactivées : ' + features.length);
+            list.textContent = '';
+            features.forEach(function (f) {
+                var li = document.createElement('li'), a = document.createElement('a');
+                a.href = f.url;
+                a.textContent = f.label;
+                li.appendChild(a);
+                list.appendChild(li);
+            });
+        }
         function refresh() {
             fetch(led.getAttribute('data-url'), {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
                 .then(function (r) { return r.ok ? r.json() : null; })
@@ -100,6 +119,7 @@
                     if (!data) {
                         return;
                     }
+                    disabled(data.disabled || []);
                     var count = data.errors.length + data.tasks.length;
                     led.className = 'reef-led is-' + data.level;
                     led.querySelector('.reef-led-count').textContent = count || '';

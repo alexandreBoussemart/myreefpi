@@ -12,6 +12,17 @@
             <a href="{{ path('dashboard') }}" class="reef-brand-mobile">
                 <img src="{{ asset('build/img/clownfish.svg') }}" alt=""> MyReefPi
             </a>
+            {# fonctions désactivées : liste au survol (au toucher sur téléphone), masquée si tout est actif #}
+            {% set off = disabled_features() %}
+            <div class="reef-off" id="reef-off"{{ off ? '' : ' hidden' }}>
+                <button type="button" class="reef-off-button" aria-describedby="reef-off-pop" aria-label="Fonctions désactivées : {{ off|length }}">
+                    <i class="fa fa-power-off" aria-hidden="true"></i><span class="reef-off-count">{{ off|length }}</span>
+                </button>
+                <div class="reef-off-pop" id="reef-off-pop">
+                    <strong class="reef-led-title">Fonctions désactivées</strong>
+                    <ul class="reef-off-list">{% for f in off %}<li><a href="{{ f.url }}">{{ f.label }}</a></li>{% endfor %}</ul>
+                </div>
+            </div>
             {% set alert = urgency() %}
             {% set alert_titles = {error: 'Erreur en cours', task: 'Tâche à faire', ok: 'Tout va bien'} %}
             <div class="reef-led is-{{ alert.level }}" id="reef-led" data-url="{{ path('urgency') }}">

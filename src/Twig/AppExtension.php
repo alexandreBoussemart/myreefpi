@@ -4,6 +4,7 @@ namespace App\Twig;
 
 use App\Command\Cron\RefugeEclairageCommand as Lighting;
 use App\Repository\ConfigRepository;
+use App\Service\DisabledFeatures;
 use App\Service\Urgency;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -11,7 +12,7 @@ use Twig\TwigFunction;
 
 final class AppExtension extends AbstractExtension
 {
-    public function __construct(private readonly ConfigRepository $config, private readonly Urgency $urgency)
+    public function __construct(private readonly ConfigRepository $config, private readonly Urgency $urgency, private readonly DisabledFeatures $disabled)
     {
     }
 
@@ -20,6 +21,8 @@ final class AppExtension extends AbstractExtension
         return [
             // LED d'urgence virtuelle de la barre du haut (erreurs actives, To Do list)
             new TwigFunction('urgency', fn(): array => $this->urgency->status()),
+            // fonctions désactivées (barre du haut)
+            new TwigFunction('disabled_features', fn(): array => $this->disabled->all()),
             // plage d'éclairage du refuge (horloge jour/nuit de la barre du haut)
             new TwigFunction('lighting_period', function (): array {
                 $start = Lighting::normalizeTime($this->config->getRaw('eclairage_refuge_debut'), Lighting::DEFAULT_START);

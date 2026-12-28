@@ -28,7 +28,7 @@ class Feeding
     public const MAX_SECONDS = 120.0;
     public const CATCH_UP_MINUTES = 5;
     /** pompes coupées pendant un repas (mode nourrissage) */
-    public const PAUSED_RELAYS = ['brassage_1', 'brassage_2', 'brassage_3'];
+    public const PAUSED_RELAYS = ['brassage_1', 'brassage_2'];
 
     public const MAX_CALM_SECONDS = 60;
 

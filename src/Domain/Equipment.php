@@ -69,14 +69,14 @@ final class Equipment
     public const PAUSE_EFFECTS = [
         self::ECUMEUR => 'prise de l\'écumeur coupée',
         self::OSMOLATEUR => 'aucun remplissage d\'eau osmosée',
-        self::BRASSAGE => 'pompes de brassage 1 à 3 coupées',
+        self::BRASSAGE => 'pompes de brassage 1 et 2 coupées',
         self::REMONTEE => 'pompe de remontée coupée',
         self::FILTRE_ROULEAU => 'aucune avance du papier',
     ];
 
     /** pauses qui coupent directement des prises (sans cron d'équipement) : type => relais coupés s'ils sont allumés, rallumés à la fin */
     public const PAUSE_RELAYS = [
-        self::BRASSAGE => ['brassage_1', 'brassage_2', 'brassage_3'],
+        self::BRASSAGE => ['brassage_1', 'brassage_2'],
         self::REMONTEE => ['pompe_remontee'],
     ];
 
@@ -85,12 +85,13 @@ final class Equipment
      * appareils 12 V sur l'alimentation commune (relais 8 à 15, circuit « 12v » dans gpio.json).
      * dashboard = false : pas de bouton sur l'accueil ni la page Relais (pompes doseuses, nourrisseurs : pages dédiées).
      * label, icon (Font Awesome 4), auto = ce qui pilote la prise automatiquement (un changement manuel peut être annulé),
+     * free = prise non attribuée (pilotable à la main, hors des pauses brassage et nourrissage),
      * switch = interrupteur que le bouton de la prise bascule à la place du relais (le cron allume / coupe selon lui).
      */
     public const RELAYS = [
         'brassage_1' => ['label' => 'Pompe de brassage 1', 'icon' => 'fa-refresh'],
         'brassage_2' => ['label' => 'Pompe de brassage 2', 'icon' => 'fa-refresh'],
-        'brassage_3' => ['label' => 'Pompe de brassage 3', 'icon' => 'fa-refresh'],
+        'brassage_3' => ['label' => 'Prise 3 (non attribuée)', 'icon' => 'fa-plug', 'free' => true], // ex-pompe de brassage 3, relais toujours câblé
         'pompe_refuge' => ['label' => 'Pompe du refuge', 'icon' => 'fa-recycle', 'auto' => 'coupée si le refuge déborde (flotteur trop-plein)'],
         'chauffage' => ['label' => 'Chauffage', 'icon' => 'fa-fire', 'auto' => 'coupé si l\'eau dépasse la température max.'],
         'ecumeur' => ['label' => 'Écumeur', 'icon' => 'fa-filter', 'auto' => 'cron écumeur', 'switch' => 'on_off_ecumeur'],
@@ -110,8 +111,8 @@ final class Equipment
      * @var array<int, array{name: string, label: string, icon: string}>
      */
     public const DIRECT_SOCKETS = [
-        8 => ['name' => 'eclairage_aquarium', 'label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
-        9 => ['name' => 'eclairage_decante', 'label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
+        8 => ['name' => 'eclairage_decante', 'label' => 'Éclairage décante', 'icon' => 'fa-lightbulb-o'],
+        9 => ['name' => 'eclairage_aquarium', 'label' => 'Éclairage aquarium', 'icon' => 'fa-sun-o'],
         10 => ['name' => 'alimentation_raspberry', 'label' => 'Alimentation Raspberry', 'icon' => 'fa-power-off'],
     ];
 

@@ -142,7 +142,8 @@ final class GpioWiringTest extends TestCase
         $names = array_map(fn(array $strip) => array_column($strip['sockets'], 'name'), $strips);
         self::assertSame([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], array_map(fn(array $s) => array_column($s['sockets'], 'n'), $strips));
         self::assertSame(['brassage_1', 'brassage_2', 'brassage_3', 'pompe_refuge', 'chauffage'], $names[0], 'rallonge 1');
-        self::assertSame(['ecumeur', 'pompe_remontee', 'eclairage_aquarium', 'eclairage_decante', 'alimentation_raspberry'], $names[1], 'rallonge 2');
+        self::assertSame([3], array_column(array_filter($strips[0]['sockets'], fn(array $s) => $s['free']), 'n'), 'prise 3 non attribuée');
+        self::assertSame(['ecumeur', 'pompe_remontee', 'eclairage_decante', 'eclairage_aquarium', 'alimentation_raspberry'], $names[1], 'rallonge 2');
         self::assertSame([true, true, false, false, false], array_column($strips[1]['sockets'], 'relay'), 'prises 8 à 10 sans relais');
         self::assertSame('prises 6 à 10 · relais 6 à 7 · prises 8, 9 et 10 sans relais', $strips[1]['summary']);
         self::assertCount(2, $strips, '2 rallonges seulement');
@@ -152,20 +153,15 @@ final class GpioWiringTest extends TestCase
         }
     }
 
-    public function testSensorWiringTable(): void
+    public function testSensorGrounds(): void
     {
-        $inputs = self::gpioConfig()['inputs'];
-        $sensors = array_column(GpioWiring::sensors($inputs, ['bailling_1' => true]), null, 'name');
-        self::assertEqualsCanonicalizing(array_keys($inputs), array_keys($sensors), 'tous les capteurs de config/gpio.json');
-        foreach ($sensors as $s) {
-            self::assertSame('GND', GpioWiring::HEADER[$s['ground']][0], "{$s['name']} : la masse conseillée est une broche GND");
+        foreach (array_keys(self::gpioConfig()['inputs']) as $name) {
+            self::assertSame('GND', GpioWiring::HEADER[GpioWiring::sensorGround($name)][0], "{$name} : la masse conseillée est une broche GND");
         }
-        self::assertSame(['Niveau bas', 'Niveau OK'], [$sensors['bailling_2']['closed_means'], $sensors['bailling_2']['open_means']], 'sens par défaut');
-        self::assertSame(['Niveau OK', 'Niveau bas'], [$sensors['bailling_1']['closed_means'], $sensors['bailling_1']['open_means']], 'sens inversé');
-        self::assertSame(25, $sensors['fuite']['ground'], 'détecteur de fuite : masse broche 25');
-        self::assertSame(9, $sensors['refuge_trop_plein']['ground'], 'trop-plein du refuge : masse broche 9');
-        self::assertSame(34, $sensors['cuve_osmose']['ground'], 'cuve d\'eau osmosée : masse broche 34 (partagée avec les bailling)');
-        self::assertSame(20, $sensors['osmolateur_niveau_ok']['ground'], 'osmolateur : masse directe n° 1');
+        self::assertSame(25, GpioWiring::sensorGround('fuite'), 'détecteur de fuite : masse broche 25');
+        self::assertSame(9, GpioWiring::sensorGround('refuge_trop_plein'), 'trop-plein du refuge : masse broche 9');
+        self::assertSame(34, GpioWiring::sensorGround('cuve_osmose'), "cuve d'eau osmosée : masse broche 34 (partagée avec les bailling)");
+        self::assertSame(20, GpioWiring::sensorGround('osmolateur_niveau_ok'), 'osmolateur : masse directe n° 1');
         self::assertSame(1, GpioWiring::groundPriority(20));
         self::assertNull(GpioWiring::groundPriority(GpioWiring::POWER_GROUND));
     }

@@ -79,18 +79,18 @@ final class FeedingTest extends CronTestCase
 
     public function testFeedingPausesCirculationThenResumes(): void
     {
-        $this->gpio->relays['brassage_3'] = false; // déjà éteinte à la main : ne sera pas rallumée
+        $this->gpio->relays['brassage_2'] = false; // déjà éteinte à la main : ne sera pas rallumée
         $this->feeding->feed(1);
-        self::assertSame([false, false, false], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
+        self::assertSame([false, false, true], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
         self::assertNotContains('ecumeur:off', $this->gpio->commands, 'écumeur non concerné');
         $pause = $this->repo->pause();
-        self::assertSame(['brassage_1', 'brassage_2'], $pause['relays']);
+        self::assertSame(['brassage_1'], $pause['relays']);
         $until = new \DateTimeImmutable((string)$pause['until']);
         self::assertEqualsWithDelta(180, $until->getTimestamp() - time(), 5, '3 minutes par défaut');
 
         self::assertFalse($this->feeding->resumeCirculation($until->modify('-1 second')), 'pas encore');
         self::assertTrue($this->feeding->resumeCirculation($until));
-        self::assertSame([true, true, false], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
+        self::assertSame([true, false, true], [$this->gpio->relays['brassage_1'], $this->gpio->relays['brassage_2'], $this->gpio->relays['brassage_3']]);
         self::assertNull($this->repo->pause()['until']);
     }
 

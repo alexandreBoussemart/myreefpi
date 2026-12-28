@@ -31,7 +31,7 @@ final class PausesTest extends CronTestCase
 
         self::assertSame('2026-11-28 10:25:00', $until->format('Y-m-d H:i:s'));
         self::assertFalse($this->on('brassage_1'));
-        self::assertFalse($this->on('brassage_3'));
+        self::assertTrue($this->on('brassage_3'), 'prise 3 non attribuée : jamais coupée par une pause');
         self::assertTrue($this->on('pompe_remontee'), 'la pause brassage ne touche pas la remontée');
         self::assertSame([], $this->pauses->resumeExpired(new \DateTimeImmutable('2026-11-28 10:24:59')), 'pas avant l\'heure');
 

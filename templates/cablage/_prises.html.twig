@@ -32,7 +32,7 @@
                                         </span>
                                         <span class="strip-label">
                                             <i class="fa {{ s.icon }}" aria-hidden="true"></i>
-                                            {{ s.free ? 'Libre' : s.label }}
+                                            {{ s.free ? 'Non attribuée' : s.label }}
                                         </span>
                                         {% if s.relay %}
                                             <span class="strip-badges">
@@ -55,7 +55,7 @@
                     <i class="fa fa-info-circle"></i>
                     Prises 1 à 7 : chaque prise passe par son relais ; la <strong>phase</strong> du secteur arrive sur la borne <strong>COM</strong> du relais et repart vers la prise
                     par la borne <strong>NC</strong> ou <strong>NO</strong> indiquée ; le neutre et la terre vont directement aux prises.
-                    Prises 8 à 15 : sans relais, toujours alimentées (elles ne peuvent pas être coupées depuis l'appli).
+                    Prises 8 à 10 : sans relais, toujours alimentées (elles ne peuvent pas être coupées depuis l'appli).
                     La borne de chaque prise se règle dans <code>config/gpio.json</code> (<code>contact</code>) et doit correspondre au câblage réel.
                 </p>
                 <p class="info">

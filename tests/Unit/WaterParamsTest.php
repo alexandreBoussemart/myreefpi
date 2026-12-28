@@ -24,6 +24,8 @@ final class WaterParamsTest extends TestCase
         self::assertEqualsWithDelta(44.4, $gauge['value'], 0.1);
         self::assertEqualsWithDelta(22.2, $gauge['from'], 0.1);
         self::assertEqualsWithDelta(77.8, $gauge['to'], 0.1);
+        self::assertSame([400.0, 450.0], [$gauge['min'], $gauge['max']]);
+        self::assertSame([0.0, 15.0], array_slice(array_values(WaterParams::assess('nitrate', 5)['gauge']), 3));
         self::assertSame(100.0, WaterParams::assess('ca', 9999)['gauge']['value']);
         self::assertSame(0.0, WaterParams::assess('ca', 1)['gauge']['value']);
         self::assertSame(0.0, WaterParams::assess('nitrate', 5)['gauge']['from'], 'sans min : zone depuis le bas de l\'échelle');

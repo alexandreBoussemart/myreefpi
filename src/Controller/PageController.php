@@ -7,7 +7,6 @@ use App\Domain\GpioWiring;
 use App\Repository\ActivityRepository;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
-use App\Repository\SensorConfigRepository;
 use App\Repository\StateRepository;
 use App\Service\Charts;
 use App\Service\Urgency;
@@ -83,13 +82,11 @@ final class PageController extends AbstractController
         return $this->redirectToRoute('cablage', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (2 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Câblage capteurs », « Connecteurs » (GX-12 du boîtier). */
+    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (2 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Connecteurs » (GX-12 du boîtier). */
     #[Route('/cablage', name: 'cablage', methods: ['GET'])]
-    public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir, SensorConfigRepository $sensorConfig): Response
+    public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
         $config = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
-        $connections = GpioWiring::CONNECTIONS;
-        ksort($connections);
         $connectors = Connectors::all($config);
 
         return $this->render('cablage/index.html.twig', [
@@ -97,22 +94,17 @@ final class PageController extends AbstractController
             'dc12v' => GpioWiring::sockets($config['relays'], true),
             'strips' => GpioWiring::strips($config['relays']),
             'rows' => GpioWiring::rows(),
-            'connections' => $connections,
             'type_labels' => GpioWiring::TYPE_LABELS,
-            'boot_config' => GpioWiring::bootConfig($config['relays']),
-            'sensors' => GpioWiring::sensors($config['inputs'], $sensorConfig->inversions()),
-            'probe_connector' => GpioWiring::PROBE_CONNECTOR,
             'connectors' => $connectors,
-            'lookalikes' => Connectors::lookalikes($connectors),
             'kinds' => Connectors::KINDS,
         ]);
     }
 
-    /** LED d'urgence virtuelle : état relu par la barre du haut toutes les 60 s. */
+    /** LED d'urgence virtuelle et fonctions désactivées : état relu par la barre du haut toutes les 10 s. */
     #[Route('/urgence', name: 'urgency', methods: ['GET'])]
-    public function urgency(Urgency $urgency): Response
+    public function urgency(Urgency $urgency, \App\Service\DisabledFeatures $disabled): Response
     {
-        return $this->json($urgency->status());
+        return $this->json($urgency->status() + ['disabled' => $disabled->all()]);
     }
 
     /** Web app installable (iPhone : Safari › Partager › Sur l'écran d'accueil). Public : Safari le lit sans la session. */
