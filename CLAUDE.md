@@ -131,7 +131,7 @@ make e2e-ci               # e2e dans un environnement neuf comme la CI (docker-c
 make css | css-watch      # compiler le SCSS (assets/src/scss → public/build/css) / recompiler à chaque modification
 make db | pma | mail      # client MariaDB / phpMyAdmin / Mailpit
 make pi-up | pi-down | pi-logs | pi-migrate | pi-shell | pi-gpio   # sur le Raspberry (docker-compose.pi.yml)
-make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tools/check_deploy.py : config.txt du Pi = ligne gpio= + force_eeprom_read=0 attendues, sinon refus ; brochage changé ⇒ liste + « oui » à taper ; SKIP_DEPLOY_CHECKS=1 pour passer outre) puis SSH + make pi-deploy (git pull, build, attente des healthchecks, migrations, status:sync, redémarrage du planificateur) ; refusé s'il y a des modifications locales sur le Pi
+make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tools/check_deploy.py : config.txt du Pi = ligne gpio= + force_eeprom_read=0 attendues, sinon refus ; brochage changé ⇒ liste + « oui » à taper ; SKIP_DEPLOY_CHECKS=1 pour passer outre) puis SSH + make pi-deploy (git pull, build, arrêt du planificateur, attente des healthchecks, migrations, status:sync, puis démarrage du planificateur une seule fois) ; refusé s'il y a des modifications locales sur le Pi
 ```
 
 Équivalents bruts : `docker compose up -d --build`, `docker compose down [-v]`, `docker exec myreefpi-web php bin/console …`, `docker compose run --rm assets [--watch]`.
@@ -198,6 +198,9 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2026-12-28** — **Une seule notification par déploiement** (demande de l'utilisateur) : `make pi-deploy` démarrait le planificateur deux fois
+  (avec les autres services, puis après les migrations), d'où deux notifications si une alerte était en cours. Il est maintenant arrêté pendant la
+  mise à jour et démarré une seule fois à la fin ; un `trap` le relance même si une étape échoue ou si la connexion SSH coupe.
 - **2026-12-28** — **Une seule notification au démarrage** (demande de l'utilisateur ; le démarrage de 14:56 avait envoyé 19 mails et coupé
   l'interrupteur `mail` par l'anti-spam) : `Service/StartupHold` (`var/state/mise-en-route.json`, ouvert par le planificateur au démarrage, un
   redémarrage détecté ou une erreur GPIO) retient les alertes ; `Mail/StartupReport` envoie « tout est en route » quand le service GPIO répond et

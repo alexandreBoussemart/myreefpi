@@ -203,10 +203,14 @@ pi-deploy: ## Sur le Pi : récupère le code, reconstruit, attend les healthchec
 	$(DC_PI) build
 	@# var/ est un volume (var_data) : il masque le cache Symfony de la nouvelle image, on le reconstruit avant de démarrer
 	$(DC_PI) run --rm --no-deps -T web php bin/console cache:clear
-	$(DC_PI) up -d --wait
-	$(DC_PI) exec -T web php bin/console app:db:migrate
-	$(DC_PI) exec -T web php bin/console app:status:sync
-	$(DC_PI) restart scheduler
+	@# planificateur arrêté pendant la mise à jour et démarré une seule fois, à la fin : une seule notification de mise en route.
+	@# trap : il repart toujours, même si une étape échoue ou si la connexion SSH coupe
+	@set -e; trap 'exit 130' HUP INT TERM; trap '$(DC_PI) up -d scheduler >/dev/null 2>&1' EXIT; set -x; \
+	$(DC_PI) stop scheduler; \
+	$(DC_PI) up -d --wait $$($(DC_PI) config --services | grep -vx scheduler); \
+	$(DC_PI) exec -T web php bin/console app:db:migrate; \
+	$(DC_PI) exec -T web php bin/console app:status:sync; \
+	$(DC_PI) up -d --wait scheduler
 	$(DC_PI) ps
 	@echo "Déploiement terminé : $$(git log -1 --format='%h %s')"
 pi-up: ## Construit et démarre la prod

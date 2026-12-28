@@ -170,7 +170,7 @@ En local, le GPIO est simulé : un faux `RPi.GPIO` lit les entrées dans `docker
 | `make notices` | régénère depuis le code les notices PDF : fiche de soudure GX-12 + plan des broches du Pi et guide de perçage (`impression-3d/boitier-myreefpi/notices/`), notice de montage du boîtier v2 (`impression-3d/boitier-myreefpi-v2/notices/`) ; générateurs dans `scripts/tools/pdf/` (conteneur web démarré, Docker, Google Chrome) |
 | `make impression-3d` | régénère les STL des dossiers d'`impression-3d/` (boîtier MyReefPi v1 et v2, filtre à rouleau, nourrisseur, osmolateur, sondes de température), chacun dans son sous-dossier `stl/` avec l'ensemble monté `assemblage.stl` / `.3mf` (OpenSCAD dans Docker) |
 | `make db` / `make pma` / `make mail` | client MariaDB / phpMyAdmin / Mailpit |
-| `make deploy` | depuis le Mac : vérifie le `config.txt` du Pi (ligne `gpio=` des relais, `force_eeprom_read=0`) et demande confirmation si le brochage change, puis met à jour le Pi par SSH (`make pi-deploy`) ; `SKIP_DEPLOY_CHECKS=1` pour passer outre |
+| `make deploy` | depuis le Mac : vérifie le `config.txt` du Pi (ligne `gpio=` des relais, `force_eeprom_read=0`) et demande confirmation si le brochage change, puis met à jour le Pi par SSH (`make pi-deploy` ; planificateur arrêté pendant la mise à jour puis démarré une seule fois : une seule notification) ; `SKIP_DEPLOY_CHECKS=1` pour passer outre |
 
 ## Organisation
 
