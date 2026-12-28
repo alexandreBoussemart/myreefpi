@@ -29,7 +29,7 @@ final class ConfigurationController extends AbstractController
 {
     /** Sous-onglets de la page : id => [libellé, icône]. */
     public const TABS = [
-        'interrupteurs' => ['Interrupteurs', 'fa-toggle-on'],
+        'interrupteurs' => ['Fonctions', 'fa-toggle-on'],
         'reglages' => ['Réglages', 'fa-sliders'],
         'entretien' => ['Entretien', 'fa-wrench'],
         'notifications' => ['Notifications', 'fa-envelope'],
@@ -534,7 +534,7 @@ final class ConfigurationController extends AbstractController
                 return new Response($e->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);
             }
         }
-        $this->logs->log('Interrupteurs enregistrés : ' . implode(', ', array_map(
+        $this->logs->log('Fonctions enregistrées : ' . implode(', ', array_map(
             fn(string $name) => $name . ($request->request->has($name) ? ' oui' : ' non'),
             array_values(array_intersect($status->names(), $names))
         )));

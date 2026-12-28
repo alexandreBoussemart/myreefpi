@@ -34,7 +34,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Thème** ◐ : Auto (suit l'iPhone ou le Mac) → Sombre → Clair, mémorisé.
 
 ### Configuration (4 onglets)
-- **Interrupteurs** : surveillance de chaque équipement, pause de toutes les tâches automatiques (enregistrés dès qu'on les bascule).
+- **Fonctions** : surveillance de chaque équipement, pause de toutes les tâches automatiques (enregistrés dès qu'on les bascule).
 - **Réglages** :
   - températures min. et max. ;
   - éclairage du refuge (plage horaire, allumage automatique, « Allumer maintenant ») ;

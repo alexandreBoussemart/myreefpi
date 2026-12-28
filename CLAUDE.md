@@ -198,6 +198,7 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2026-12-28** — Onglet **« Interrupteurs » de Configuration renommé « Fonctions »** (comme « Fonctions désactivées » de la barre du haut), demande de l'utilisateur ; ancre `#interrupteurs` gardée.
 - **2026-12-28** — **v4.2.1** : toutes les entrées ci-dessous jusqu'à v4.2.0.
 - **2026-12-28** — **« Vider les logs » sur chaque bloc de la page Logs** (`logs_clear` : toute la table `log`, `log_mail` ou des changements d'eau, avec confirmation), demande de l'utilisateur. Avances du filtre à rouleau désormais dans leur table `filter_advance` (migration 051, reprise du journal, gardées 400 jours) : vider le journal ne les efface plus.
 - **2026-12-28** — **Prise 3 non attribuée** (ex-pompe de brassage 3 ; relais `brassage_3` GPIO 27 toujours câblé et pilotable, `free` dans `Equipment::RELAYS`, retiré des pauses brassage et nourrissage) et **prises 8 / 9 échangées** : 8 = éclairage décante, 9 = éclairage aquarium (demande de l'utilisateur ; remplace les mentions plus anciennes).
