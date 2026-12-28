@@ -13,10 +13,10 @@
     "refuge_trop_plein": 0
   },
   "relays": {
-    "brassage_1": {"n": 1, "pin": 17, "active_low": false, "contact": "NC"},
-    "brassage_2": {"n": 2, "pin": 27, "active_low": false, "contact": "NC"},
-    "brassage_3": {"n": 3, "pin": 10, "active_low": false, "contact": "NC"},
-    "pompe_refuge": {"n": 4, "pin": 16, "active_low": false, "contact": "NC"},
+    "brassage_1": {"n": 1, "pin": 16, "active_low": false, "contact": "NC"},
+    "brassage_2": {"n": 2, "pin": 10, "active_low": false, "contact": "NC"},
+    "brassage_3": {"n": 3, "pin": 27, "active_low": false, "contact": "NC"},
+    "pompe_refuge": {"n": 4, "pin": 17, "active_low": false, "contact": "NC"},
     "chauffage": {"n": 5, "pin": 9, "active_low": false, "contact": "NC"},
     "ecumeur": {"n": 6, "pin": 11, "active_low": false, "contact": "NC"},
     "pompe_remontee": {"n": 7, "pin": 25, "active_low": false, "contact": "NC"},
