@@ -43,7 +43,7 @@ final class AlertMailer
             if ($state['path'] === Equipment::TEMPERATURE) {
                 $parts = array_map('trim', explode('-', $message));
                 array_pop($parts);
-                $parts[] = $this->lastValue(MeasureRepository::WATER_TEMPERATURE, '°C');
+                $parts[] = $this->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C');
                 $message = implode(' - ', $parts);
             }
             $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium') . ' - rappel', $message);
@@ -91,6 +91,6 @@ final class AlertMailer
     {
         $row = $this->measures->last($table);
 
-        return round((float)($row['value'] ?? 0), 2) . $suffix;
+        return str_replace('.', ',', (string)round((float)($row['value'] ?? 0), 2)) . $suffix;
     }
 }

@@ -6,7 +6,7 @@
     <div class="row">
         <div class="col-md-12 col-sm-12 col-xs-12">
             {{ include('_partials/sockets.html.twig') }}
-            <form method="post" action="{{ path('relais_essai_fin') }}">
+            <form method="post" action="{{ path('relais_essai_fin') }}" data-loader="Retour à l'automatisme…">
                 {{ include('_partials/csrf.html.twig') }}
                 <p class="info"><i class="fa fa-info-circle"></i> <strong>Chauffage et écumeur</strong> : ici, le bouton agit directement sur le relais et suspend l'automatisme
                     (sécurité température, godet, pauses) pendant 5 minutes après le dernier appui. Ensuite, la prise revient comme avant et l'automatisme reprend.
@@ -21,7 +21,7 @@
                 <div class="x_content2">
                     <div class="board-relays">
                         {% for r in board %}
-                            <div class="board-relay" data-name="{{ r.name }}">
+                            <div class="board-relay" data-name="{{ r.name }}" data-live="board-{{ r.name }}">
                                 <div class="board-relay-k">K{{ r.k }}</div>
                                 <div class="board-relay-body">
                                     <strong><i class="fa {{ r.icon }}"></i> {{ r.label }}</strong>

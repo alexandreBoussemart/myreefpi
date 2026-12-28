@@ -10,7 +10,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand('app:cron:temperature-air', "Température de l'air : historique toutes les 15 min")]
+#[AsCommand('app:cron:temperature-air', "Température de l'air : historique toutes les 5 min")]
 final class TemperatureAirCommand extends Command
 {
     public function __construct(private readonly CronTools $t, private readonly SensorReader $sensors, private readonly MeasureRepository $measures)
@@ -36,7 +36,7 @@ final class TemperatureAirCommand extends Command
             }
             sleep(20);
             $temperature = $this->sensors->read($file);
-            if ($temperature !== null && $first * 0.9 < $temperature && $temperature < $first * 1.1 && $this->t->minute() % 15 === 0) {
+            if ($temperature !== null && $first * 0.9 < $temperature && $temperature < $first * 1.1) {
                 $this->measures->add(MeasureRepository::AIR_TEMPERATURE, $temperature);
             }
         } catch (\Throwable $e) {

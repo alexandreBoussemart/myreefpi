@@ -1,3 +1,5 @@
+{# relecture en arrière-plan (live.js) : les messages restent en attente pour la vraie page #}
+{% if not app.request.headers.has('X-Live') %}
 {% for type, messages in app.flashes %}
     {% for message in messages %}
         <div class="messages">
@@ -8,3 +10,4 @@
         </div>
     {% endfor %}
 {% endfor %}
+{% endif %}

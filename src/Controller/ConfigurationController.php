@@ -80,6 +80,7 @@ final class ConfigurationController extends AbstractController
         $values = $config->all();
         foreach ($values as &$value) {
             $value['alert'] = $value['show_time_left'] ? $reminders->nextAlert($value['name']) : null;
+            $value['default'] = ConfigRepository::defaultLabel($value['name'], $value['label']);
             [$value['min'], $value['max']] = ConfigRepository::BOUNDS[$value['name']] ?? [null, null];
         }
 

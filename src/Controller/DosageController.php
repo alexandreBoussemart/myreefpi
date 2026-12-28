@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Domain\Equipment as E;
-use App\Domain\GpioWiring;
 use App\Gpio\GpioException;
 use App\Repository\DosingRepository;
 use App\Repository\LogRepository;
@@ -13,7 +12,6 @@ use App\Service\BallingAdvisor;
 use App\Service\Dosing;
 use App\Service\DosingException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -29,22 +27,17 @@ final class DosageController extends AbstractController
     }
 
     #[Route('', name: 'dosage', methods: ['GET'])]
-    public function index(Request $request, StatusRepository $status, StateRepository $states, BallingAdvisor $advisor, \App\Service\Reserves $reserves, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    public function index(Request $request, StatusRepository $status, StateRepository $states, BallingAdvisor $advisor, \App\Service\Reserves $reserves): Response
     {
-        $relays = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR)['relays'];
         $pumps = [];
         $bottles = $reserves->bottles(new \DateTimeImmutable());
         foreach ($this->repository->pumps() as $id => $pump) {
             $schedules = $this->repository->schedules($id);
-            $relay = $relays[$pump['relay']];
             $pumps[$id] = $pump + [
                 'schedules' => $schedules,
                 'planned_day' => array_sum(array_map(fn(array $s) => $s['enabled'] ? $s['ml'] : 0, $schedules)),
                 'dosed_today' => $this->repository->dosedOn($id, new \DateTimeImmutable()),
                 'check_seconds' => Dosing::secondsFor($pump, Dosing::CHECK_ML),
-                'relay_n' => $relay['n'],
-                'bcm' => $relay['pin'],
-                'pin' => GpioWiring::physicalPin($relay['pin']),
                 'bottle' => $bottles[$id],
             ];
         }

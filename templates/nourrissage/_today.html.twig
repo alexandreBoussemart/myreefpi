@@ -6,7 +6,7 @@
     <p class="feed-note is-skipped"><i class="fa fa-ban"></i> Nourrisseurs automatiques désactivés pour aujourd'hui : reprise automatique demain.</p>
 {% endif %}
 {% if pause.until %}
-    <form method="post" action="{{ path('nourrissage_resume') }}" class="feed-pause">
+    <form method="post" action="{{ path('nourrissage_resume') }}" class="feed-pause" data-loader="Rallumage des pompes…">
         {{ include('_partials/csrf.html.twig') }}
         <span><i class="fa fa-pause-circle"></i> Mode nourrissage : brassage coupé jusqu'à <strong>{{ pause.until|date('H:i') }}</strong></span>
         <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-play"></i> Rallumer maintenant</button>

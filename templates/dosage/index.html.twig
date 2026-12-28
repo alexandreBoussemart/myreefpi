@@ -9,7 +9,6 @@
             <ul class="nav nav-tabs cablage-tabs dosage-tabs" role="tablist">
                 <li role="presentation" class="active"><a href="#dosage-programmation" role="tab" data-toggle="tab"><i class="fa fa-calendar"></i> Programmation</a></li>
                 <li role="presentation"><a href="#dosage-calibrage" role="tab" data-toggle="tab"><i class="fa fa-flask"></i> Calibrage</a></li>
-                <li role="presentation"><a href="#dosage-cablage" role="tab" data-toggle="tab"><i class="fa fa-plug"></i> Câblage</a></li>
                 <li role="presentation"><a href="#dosage-conseils" role="tab" data-toggle="tab"><i class="fa fa-lightbulb-o"></i> Conseils</a></li>
                 <li role="presentation"><a href="#dosage-historique" role="tab" data-toggle="tab"><i class="fa fa-history"></i> Historique</a></li>
             </ul>
@@ -22,13 +21,46 @@
             <div class="row">
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <div class="x_panel">
+                        <div class="x_title"><h2><i class="fa fa-flask"></i> Préparer {{ solution_liters }} L de solution <small>recette Zoanthus, eau osmosée</small></h2><div class="clearfix"></div></div>
+                        <div class="x_content2">
+                            <div class="balling-recipes">
+                                {% for id, r in recipes %}
+                                    <div class="balling-recipe pump-c{{ id }}">
+                                        <div class="balling-head">
+                                            <span class="strip-number is-static is-12v">{{ id }}</span>
+                                            <div><strong>{{ pumps[id].name ?? r.title }}</strong><small>{{ r.title }}</small></div>
+                                        </div>
+                                        <ul class="balling-recipe-list">
+                                            <li><span class="balling-qty">{{ r.grams|number_format(0, ',', ' ') }} g</span> {{ r.powder }}</li>
+                                            {% for label, ml in r.traces %}
+                                                <li><span class="balling-qty">{{ ml }} ml</span> {{ label }} pour Balling (Zoanthus)</li>
+                                            {% else %}
+                                                <li class="is-none"><span class="balling-qty">—</span> pas d'oligo-éléments dans ce bidon</li>
+                                            {% endfor %}
+                                            <li><span class="balling-qty">{{ solution_liters }} L</span> d'eau osmosée au total</li>
+                                        </ul>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <ol class="relay-steps balling-steps">
+                                <li>Verser environ <strong>4 L d'eau osmosée</strong> dans le bidon, ajouter la poudre et remuer jusqu’à dissolution complète (le bicarbonate est le plus long : remuer plusieurs minutes, sans chauffer).</li>
+                                <li>Ajouter les <strong>oligo-éléments</strong> une fois la poudre dissoute (jamais dans le Balling 3), puis compléter à <strong>{{ solution_liters }} L</strong> et mélanger.</li>
+                                <li>Bien étiqueter chaque bidon (couleurs : 1 fuchsia, 2 jaune, 3 turquoise) puis « Bidon rempli » sur la pompe, plus bas.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <div class="x_panel">
                         <div class="x_content2 dosage-auto">
                             <form method="post" action="{{ path('dosage_auto') }}" class="dosage-auto-form">
                                 {{ include('_partials/csrf.html.twig') }}
                                 <label for="dosage-auto"><strong>Dosage automatique</strong></label>
                                 <input id="dosage-auto" name="auto" type="checkbox" class="js-switch" {{ auto ? 'checked' }} onchange="this.form.submit()"/>
                             </form>
-                            <span class="dosage-state is-{{ state.error ?? false ? 'error' : 'ok' }}">
+                            <span class="dosage-state is-{{ state.error ?? false ? 'error' : 'ok' }}" data-live="etat">
                                 <i class="fa {{ state.error ?? false ? 'fa-exclamation-triangle' : 'fa-check' }}"></i>
                                 {{ state ? (state.message|split(' - ')|slice(1)|join(' - ') ?: state.message) : 'aucune dose' }}
                             </span>
@@ -53,14 +85,15 @@
                                 {% else %}
                                     <p class="dose-calib is-ko"><i class="fa fa-exclamation-triangle"></i> Non calibrée : aucune dose possible. <a href="#dosage-calibrage" class="dose-goto-calib">Calibrer</a></p>
                                 {% endif %}
-                                <div class="dose-today">
+                                <div class="dose-today" data-live="today-{{ pump.id }}">
                                     <div><strong>{{ pump.dosed_today|number_format(1, ',', ' ') }} ml</strong><small>versés aujourd'hui</small></div>
                                     <div><strong>{{ pump.planned_day|number_format(1, ',', ' ') }} ml</strong><small>programmés / jour max.</small></div>
                                 </div>
 
                                 {# bidon : niveau estimé #}
                                 {% set b = pump.bottle %}
-                                <div class="reserve{{ b.low ? ' is-low' }}">
+                                <div class="reserve{{ b.low ? ' is-low' }}" data-live-attrs="reserve-{{ pump.id }}">
+                                    <div style="display: contents" data-live="bidon-{{ pump.id }}">
                                     <div class="reserve-head">
                                         <strong><i class="fa fa-tint"></i> Bidon</strong>
                                         {% if b.tracked %}
@@ -75,7 +108,8 @@
                                     {% else %}
                                         <small>Indiquer la capacité puis « Bidon rempli » : chaque dose est déduite, alerte {{ bottle_limits.low_days }} jours avant la fin.</small>
                                     {% endif %}
-                                    <form method="post" action="{{ path('dosage_bottle', {id: pump.id}) }}" class="reserve-form">
+                                    </div>
+                                    <form method="post" action="{{ path('dosage_bottle', {id: pump.id}) }}" class="reserve-form" data-unsaved>
                                         {{ include('_partials/csrf.html.twig') }}
                                         <div class="reserve-row">
                                             <label>Capacité (ml)
@@ -87,7 +121,7 @@
                                 </div>
 
                                 {# dose manuelle #}
-                                <form method="post" action="{{ path('dosage_dose', {id: pump.id}) }}" class="dose-manual">
+                                <form method="post" action="{{ path('dosage_dose', {id: pump.id}) }}" class="dose-manual" data-loader="Dose en cours…">
                                     {{ include('_partials/csrf.html.twig') }}
                                     <label for="dose-ml-{{ pump.id }}">Dose manuelle</label>
                                     <div class="input-group">
@@ -101,7 +135,7 @@
                                 </div>
 
                                 {# programmation #}
-                                <form method="post" action="{{ path('dosage_schedule', {id: pump.id}) }}" class="dose-schedule-form">
+                                <form method="post" action="{{ path('dosage_schedule', {id: pump.id}) }}" class="dose-schedule-form" data-unsaved>
                                     {{ include('_partials/csrf.html.twig') }}
                                     <div class="dose-settings">
                                         <label>Nom <input name="name" class="form-control" maxlength="64" value="{{ pump.name }}" placeholder="ex. Calcium"></label>
@@ -165,7 +199,7 @@
                                     {% if pump.flow_ml_s %}<i class="fa fa-check"></i> {{ (pump.flow_ml_s * 60)|number_format(1, ',', ' ') }} ml/min, calibrée le {{ pump.calibrated_at|date_fr }}
                                     {% else %}<i class="fa fa-exclamation-triangle"></i> Non calibrée{% endif %}
                                 </p>
-                                <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step">
+                                <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step" data-loader="Amorçage en cours…">
                                     {{ include('_partials/csrf.html.twig') }}
                                     <input type="hidden" name="kind" value="amorcage">
                                     <span class="calib-n">1</span>
@@ -180,7 +214,7 @@
                                     <button type="button" class="btn btn-danger calib-stop" hidden><i class="fa fa-stop"></i> Stop</button>
                                     <span class="calib-timer" aria-live="polite"></span>
                                 </div>
-                                <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step">
+                                <form method="post" action="{{ path('dosage_run', {id: pump.id}) }}" class="calib-step" data-loader="Vérification en cours…">
                                     {{ include('_partials/csrf.html.twig') }}
                                     <input type="hidden" name="kind" value="verification">
                                     <span class="calib-n">3</span>
@@ -201,7 +235,7 @@
                     <div class="x_panel">
                         <div class="x_title"><h2><i class="fa fa-lightbulb-o"></i> Conseils de dosage Balling <small>méthode Zoanthus, d'après tes analyses de Ca et de KH et les doses versées</small></h2><div class="clearfix"></div></div>
                         <div class="x_content2">
-                            <div class="balling-advice">
+                            <div class="balling-advice" data-live="conseils">
                                 {% for a in advice %}
                                     <div class="balling-card pump-c{{ a.pump }}">
                                         <div class="balling-head">
@@ -253,7 +287,7 @@
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <div class="x_panel">
                         <div class="x_title"><h2><i class="fa fa-sliders"></i> Réglages du calcul</h2><div class="clearfix"></div></div>
-                        <form method="post" action="{{ path('dosage_balling') }}" class="form-horizontal balling-form">
+                        <form method="post" action="{{ path('dosage_balling') }}" class="form-horizontal balling-form" data-unsaved>
                             {{ include('_partials/csrf.html.twig') }}
                             <label>Volume d'eau du bac (L) <input name="tank_liters" type="number" min="10" max="5000" step="1" inputmode="decimal" class="form-control" value="{{ balling.tank_liters ?: '' }}" placeholder="ex. 350" required></label>
                             <label>Balling 1 : CaCl₂·2H₂O (g / L) <input name="ca_g_per_l" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" class="form-control" value="{{ balling.ca_g_per_l }}" required></label>
@@ -262,93 +296,6 @@
                         </form>
                         <p class="help-block">Volume d'eau réel (bac + décante, sans les pierres ni le sable). Concentration : grammes de poudre dissous par litre d'eau osmosée (recette Zoanthus : 71,6 g/L de Zoa Calcium, 84 g/L de Zoa Bicarbo).</p>
                         <p class="help-block"><strong>Balling 3</strong> (Zoa Mineral) : pas de réglage, il n'entre pas dans le calcul. Il se dose au <strong>même volume par jour que le Balling 1</strong> (méthode Zoanthus : volumes égaux) et apporte le magnésium, suivi avec tes analyses de Mg.</p>
-                    </div>
-                </div>
-                <div class="col-md-12 col-sm-12 col-xs-12">
-                    <div class="x_panel">
-                        <div class="x_title"><h2><i class="fa fa-flask"></i> Préparer {{ solution_liters }} L de solution <small>recette Zoanthus, eau osmosée</small></h2><div class="clearfix"></div></div>
-                        <div class="x_content2">
-                            <div class="balling-recipes">
-                                {% for id, r in recipes %}
-                                    <div class="balling-recipe pump-c{{ id }}">
-                                        <div class="balling-head">
-                                            <span class="strip-number is-static is-12v">{{ id }}</span>
-                                            <div><strong>{{ pumps[id].name ?? r.title }}</strong><small>{{ r.title }}</small></div>
-                                        </div>
-                                        <ul class="balling-recipe-list">
-                                            <li><span class="balling-qty">{{ r.grams|number_format(0, ',', ' ') }} g</span> {{ r.powder }}</li>
-                                            {% for label, ml in r.traces %}
-                                                <li><span class="balling-qty">{{ ml }} ml</span> {{ label }} pour Balling (Zoanthus)</li>
-                                            {% else %}
-                                                <li class="is-none"><span class="balling-qty">—</span> pas d'oligo-éléments dans ce bidon</li>
-                                            {% endfor %}
-                                            <li><span class="balling-qty">{{ solution_liters }} L</span> d'eau osmosée au total</li>
-                                        </ul>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                            <ol class="relay-steps balling-steps">
-                                <li>Verser environ <strong>4 L d'eau osmosée</strong> dans le bidon, ajouter la poudre et remuer jusqu’à dissolution complète (le bicarbonate est le plus long : remuer plusieurs minutes, sans chauffer).</li>
-                                <li>Ajouter les <strong>oligo-éléments</strong> une fois la poudre dissoute (jamais dans le Balling 3), puis compléter à <strong>{{ solution_liters }} L</strong> et mélanger.</li>
-                                <li>Bien étiqueter chaque bidon (couleurs : 1 fuchsia, 2 jaune, 3 turquoise) puis « Bidon rempli » dans l'onglet Programmation.</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {# ----------------------------------------------------------------- Câblage #}
-        <div role="tabpanel" class="tab-pane" id="dosage-cablage">
-            <div class="row">
-                <div class="col-md-12 col-sm-12 col-xs-12">
-                    <div class="x_panel">
-                        <div class="x_title"><h2><i class="fa fa-plug"></i> Câblage des pompes doseuses <small>moteurs 12 V sur l'alimentation 12 V commune, un module relais 5 V par pompe</small></h2><div class="clearfix"></div></div>
-                        <div class="x_content2">
-                            {% set count = pumps|length %}
-                            <div class="relay-diagram-scroll">
-                                <svg class="relay-diagram" viewBox="0 0 1000 {{ 60 + count * 150 }}" role="img" aria-labelledby="dose-wiring-title dose-wiring-desc">
-                                    <title id="dose-wiring-title">Câblage des pompes doseuses</title>
-                                    <desc id="dose-wiring-desc">Chaque pompe : GPIO du Pi sur IN de son module relais, + 12 V sur COM, NO vers le + du moteur, − 12 V direct au moteur.</desc>
-                                    <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                                        {% for pump in pumps %}
-                                            {% set y = 70 + loop.index0 * 150 %}
-                                            <path d="M260 {{ y }} H380" stroke="#0096C7"/>
-                                            <path d="M580 {{ y }} H640 V{{ y - 25 }} H720" stroke="#E8590C"/>
-                                            <path d="M580 {{ y + 45 }} H610" stroke="#E03131"/>
-                                            <path d="M940 {{ y + 10 }} H975" stroke="#212529"/>
-                                        {% endfor %}
-                                        <path d="M610 115 V{{ 115 + (count - 1) * 150 }}" stroke="#E03131"/>
-                                        <path d="M975 80 V{{ 80 + (count - 1) * 150 + 15 }}" stroke="#212529"/>
-                                    </g>
-                                    <rect x="20" y="30" width="240" height="{{ count * 150 - 30 }}" rx="12" class="rd-box rd-pi"/>
-                                    <text x="140" y="56" class="rd-title" text-anchor="middle">Raspberry Pi</text>
-                                    {% for pump in pumps %}
-                                        {% set y = 70 + loop.index0 * 150 %}
-                                        <text x="248" y="{{ y + 5 }}" class="rd-term" text-anchor="end">broche {{ pump.pin }} · GPIO {{ pump.bcm }}</text>
-                                        <rect x="380" y="{{ y - 30 }}" width="200" height="105" rx="12" fill="#C92A2A"/>
-                                        <text x="392" y="{{ y + 5 }}" class="rd-pcb">IN</text>
-                                        <text x="568" y="{{ y - 5 }}" class="rd-pcb" text-anchor="end">NO</text>
-                                        <text x="568" y="{{ y + 50 }}" class="rd-pcb" text-anchor="end">COM</text>
-                                        <text x="480" y="{{ y + 28 }}" class="rd-relay" text-anchor="middle">Relais {{ pump.relay_n }}</text>
-                                        <text x="480" y="{{ y + 46 }}" class="rd-relay" text-anchor="middle">VCC · GND</text>
-                                        <rect x="720" y="{{ y - 55 }}" width="220" height="80" rx="12" class="rd-box pump-c{{ pump.id }}"/>
-                                        <text x="732" y="{{ y - 20 }}" class="rd-term">+</text>
-                                        <text x="928" y="{{ y + 15 }}" class="rd-term" text-anchor="end">−</text>
-                                        <text x="830" y="{{ y - 20 }}" class="rd-title" text-anchor="middle">{{ pump.name }}</text>
-                                        <text x="830" y="{{ y }}" class="rd-sub" text-anchor="middle">moteur 12 V</text>
-                                    {% endfor %}
-                                    <text x="610" y="{{ 60 + count * 150 - 10 }}" class="rd-sub" text-anchor="middle">+ 12 V (alim commune)</text>
-                                    <text x="975" y="{{ 60 + count * 150 - 10 }}" class="rd-sub" text-anchor="end">− 12 V</text>
-                                </svg>
-                            </div>
-                            <ol class="relay-steps">
-                                <li><strong>Commande</strong> : module relais 5 V (VCC au + 5 V externe, GND à la masse commune avec le Pi, IN sur le GPIO indiqué).</li>
-                                <li><strong>Puissance</strong> : + 12 V de l'alimentation commune sur <code>COM</code>, borne <code>NO</code> vers le + du moteur, − 12 V directement au moteur. Si la pompe aspire au lieu de refouler, inverser les deux fils du moteur.</li>
-                                <li><strong>Sécurité</strong> : borne NO, donc pompes arrêtées si le Pi est éteint ; watchdog de 3 s côté service GPIO ; broches tirées à l'état bas au démarrage (pas de dose au redémarrage du Pi).</li>
-                            </ol>
-                            <p class="info"><i class="fa fa-info-circle"></i> Relais visibles aussi dans <a href="{{ path('cablage') }}#cablage-12v">Câblage › Circuit 12 V</a> et <a href="{{ path('cablage') }}#cablage-gpio">Câblage › GPIO</a>.</p>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -360,7 +307,7 @@
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <div class="x_panel">
                         <div class="x_title"><h2><i class="fa fa-bar-chart"></i> Volumes versés <small>7 derniers jours (doses programmées et manuelles)</small></h2><div class="clearfix"></div></div>
-                        <div class="x_content2">
+                        <div class="x_content2" data-live="volumes">
                             <table class="table table-striped table-bordered gpio-table">
                                 <thead><tr><th>Jour</th>{% for pump in pumps %}<th><span class="pump-dot pump-c{{ pump.id }}" aria-hidden="true"></span> {{ pump.name }}</th>{% endfor %}</tr></thead>
                                 <tbody>
@@ -373,18 +320,18 @@
                     </div>
                     <div class="x_panel">
                         <div class="x_title"><h2><i class="fa fa-history"></i> Dernières opérations</h2><div class="clearfix"></div></div>
-                        <div class="x_content2">
+                        <div class="x_content2" data-live="historique">
                             {% if history %}
-                                <table class="table table-striped table-bordered gpio-table">
+                                <table class="table table-striped table-bordered gpio-table m-list">
                                     <thead><tr><th>Date</th><th>Pompe</th><th>Type</th><th>Quantité</th><th>Durée</th><th>Détail</th></tr></thead>
                                     <tbody>
                                     {% for h in history %}
                                         <tr class="{{ h.ok ? '' : 'dose-refused' }}">
-                                            <td>{{ h.created_at|date_fr }}</td><td>{{ h.name }}</td>
+                                            <td>{{ h.created_at|date_fr }}</td><td><strong>{{ h.name }}</strong></td>
                                             <td>{{ {auto: 'Programmée', manuel: 'Manuelle', amorcage: 'Amorçage', calibrage: 'Calibrage', verification: 'Vérification'}[h.kind] ?? h.kind }}</td>
                                             <td>{{ h.ml > 0 ? (h.ml|number_format(1, ',', ' ') ~ ' ml') : '—' }}</td>
                                             <td>{{ h.seconds > 0 ? (h.seconds|number_format(1, ',', ' ') ~ ' s') : '—' }}</td>
-                                            <td>{{ h.ok ? '' : '⚠ ' }}{{ h.message }}</td>
+                                            <td class="m-full">{{ h.ok ? '' : '⚠ ' }}{{ h.message }}</td>
                                         </tr>
                                     {% endfor %}
                                     </tbody>

@@ -186,23 +186,23 @@
         <div class="x_panel">
             <div class="x_title"><h2><i class="fa fa-list"></i> Branchement de chaque capteur <small>sens actuel réglé sur la page Capteurs</small></h2><div class="clearfix"></div></div>
             <div class="x_content2">
-                <table class="table table-striped table-bordered gpio-table">
+                <table class="table table-striped table-bordered gpio-table m-cards">
                     <thead><tr><th>Capteur</th><th>Fil 1 : signal</th><th>Fil 2 : masse conseillée</th><th>Contact fermé</th><th>Contact ouvert</th></tr></thead>
                     <tbody>
                     {% for s in sensors %}
                         <tr>
-                            <td><strong>{{ s.label }}</strong><br><code>{{ s.name }}</code></td>
-                            <td>broche {{ s.pin }} · GPIO {{ s.bcm }}</td>
-                            <td>broche {{ s.ground }} · GND</td>
-                            <td><span class="sensor-state {{ s.closed_means == s.alert ? 'is-alert' : 'is-ok' }}">{{ s.closed_means }}</span></td>
-                            <td><span class="sensor-state {{ s.open_means == s.alert ? 'is-alert' : 'is-ok' }}">{{ s.open_means }}</span></td>
+                            <td class="m-head"><strong>{{ s.label }}</strong><br><code>{{ s.name }}</code></td>
+                            <td data-label="Fil 1 : signal">broche {{ s.pin }} · GPIO {{ s.bcm }}</td>
+                            <td data-label="Fil 2 : masse">broche {{ s.ground }} · GND</td>
+                            <td data-label="Contact fermé"><span class="sensor-state {{ s.closed_means == s.alert ? 'is-alert' : 'is-ok' }}">{{ s.closed_means }}</span></td>
+                            <td data-label="Contact ouvert"><span class="sensor-state {{ s.open_means == s.alert ? 'is-alert' : 'is-ok' }}">{{ s.open_means }}</span></td>
                         </tr>
                     {% endfor %}
                     <tr>
-                        <td><strong>Sondes de température eau + air</strong><br><code>1-Wire</code></td>
-                        <td>broche 7 · GPIO 4 (DATA) + broche 1 · 3,3 V (VDD)</td>
-                        <td>broche 6 · GND</td>
-                        <td colspan="2">résistance de 4,7 kΩ entre DATA et 3,3 V</td>
+                        <td class="m-head"><strong>Sondes de température eau + air</strong><br><code>1-Wire</code></td>
+                        <td class="m-full" data-label="Fil 1 : signal">broche 7 · GPIO 4 (DATA) + broche 1 · 3,3 V (VDD)</td>
+                        <td data-label="Fil 2 : masse">broche 6 · GND</td>
+                        <td class="m-full" colspan="2">résistance de 4,7 kΩ entre DATA et 3,3 V</td>
                     </tr>
                     </tbody>
                 </table>

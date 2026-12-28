@@ -29,6 +29,13 @@ final class LevelsTest extends TestCase
         self::assertSame([$state, $error], [$s, $e]);
     }
 
+    public function testTemperatureSaysTooLowOrTooHigh(): void
+    {
+        self::assertSame(['state_5', true, 'Température - ERREUR - eau trop froide - 19,25 °C'], Levels::temperature(19.25, 23, 27));
+        self::assertSame(['state_6', true, 'Température - ERREUR - eau trop chaude - 28,5 °C'], Levels::temperature(28.5, 23, 27));
+        self::assertSame(['state_7', false, 'Température - OK - 23 °C'], Levels::temperature(23.0, 23, 27));
+    }
+
     public function testEcumeur(): void
     {
         self::assertSame('state_1', Levels::ecumeur(['ecumeur_godet' => 0])[0], '0 = godet trop plein');

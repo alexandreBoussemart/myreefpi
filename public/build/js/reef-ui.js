@@ -80,7 +80,7 @@
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
 
-    // LED d'urgence virtuelle (barre du haut) : relue toutes les 60 s
+    // LED d'urgence virtuelle (barre du haut) : relue toutes les 10 s
     (function () {
         var led = document.getElementById('reef-led');
         if (!led || !window.fetch) {
@@ -115,7 +115,7 @@
                 })
                 .catch(function () {});
         }
-        setInterval(refresh, 60000);
+        setInterval(function () { if (!document.hidden) { refresh(); } }, 10000);
     })();
 
     // prises (_partials/sockets.html.twig) : bascule en AJAX, état réel relu auprès du service GPIO
@@ -159,10 +159,7 @@
         if (e.defaultPrevented || form.hasAttribute('data-no-loader') || (form.getAttribute('action') || '').indexOf('javascript:') === 0) {
             return;
         }
-        var mask = document.querySelector('.loading-mask');
-        if (mask) {
-            mask.style.display = 'flex';
-        }
+        window.showLoader(form.getAttribute('data-loader')); // action : son propre message ; réglage : « Enregistrement… »
     });
     // retour arrière (cache navigateur) : ne pas laisser le loader affiché
     window.addEventListener('pageshow', function () {

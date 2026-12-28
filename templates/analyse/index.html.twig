@@ -12,7 +12,7 @@
                     <div class="water-grid">
                         {% for type, p in params %}
                             {% set s = summaries[type] %}
-                            <div class="water-card {{ s ? 'is-' ~ s.state : 'is-empty' }}">
+                            <div class="water-card {{ s ? 'is-' ~ s.state : 'is-empty' }}" data-live-attrs="card-{{ type }}">
                                 <div class="water-card-head">
                                     <span class="water-symbol">{{ meta[type][0] }}</span>
                                     <span class="water-name">
@@ -21,6 +21,7 @@
                                     </span>
                                 </div>
 
+                                <div style="display: contents" data-live="water-{{ type }}">
                                 {% if s %}
                                     <div class="water-last">
                                         <span class="water-value">{{ s.value|num }}</span>
@@ -43,6 +44,7 @@
                                 {% else %}
                                     <div class="water-last water-none">Aucune mesure</div>
                                 {% endif %}
+                                </div>
 
                                 <label class="water-input">
                                     <span class="sr-only">Nouvelle valeur {{ meta[type][1] }}</span>

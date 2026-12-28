@@ -31,8 +31,8 @@ final class EcumeurCommand extends Command
             $this->t->relay->tryOff('ecumeur');
             try {
                 $e instanceof GpioException
-                    ? $this->t->states->set(E::ECUMEUR, 'state_3', true, 'Ecumeur - ERREUR GPIO - ' . $e->getMessage())
-                    : $this->t->states->set(E::ECUMEUR, 'state_4', true, 'Cron ecumeur - ERREUR - ' . $e->getMessage());
+                    ? $this->t->states->set(E::ECUMEUR, 'state_3', true, 'Écumeur - ERREUR GPIO - ' . $e->getMessage())
+                    : $this->t->states->set(E::ECUMEUR, 'state_4', true, 'Cron écumeur - ERREUR - ' . $e->getMessage());
             } catch (\Throwable) {
             }
             $output->writeln('<error>' . $e->getMessage() . '</error>');
@@ -55,7 +55,7 @@ final class EcumeurCommand extends Command
         if ($this->t->timers->has(E::ECUMEUR)) {
             $this->t->relay->off('ecumeur');
             $this->t->activity->touch(E::CONTROLE_ECUMEUR);
-            $this->t->states->set(E::ECUMEUR, 'state_97', false, 'Écumeur - Pause timer');
+            $this->t->states->set(E::ECUMEUR, 'state_97', false, 'Écumeur - en pause');
 
             return;
         }
@@ -85,7 +85,7 @@ final class EcumeurCommand extends Command
             return;
         }
         if (!$this->t->status->isEnabled('on_off_ecumeur')) {
-            $this->t->states->set(E::ECUMEUR, 'state_4', true, 'Ecumeur - off', true);
+            $this->t->states->set(E::ECUMEUR, 'state_4', true, 'Écumeur - arrêté', true);
 
             return;
         }

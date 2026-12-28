@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
+use App\Domain\Levels;
 use App\Repository\MeasureRepository;
 use App\Service\SensorReader;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -47,26 +48,23 @@ final class TemperatureCommand extends Command
                 return Command::SUCCESS;
             }
             if (!($first * 0.9 < $temperature && $temperature < $first * 1.1)) {
-                $this->t->states->set(E::TEMPERATURE, 'state_3', true, "Cron temperature - ERREUR - Plus de 10% d'écart");
+                $this->t->states->set(E::TEMPERATURE, 'state_3', true, "Cron température - ERREUR - plus de 10 % d'écart entre deux lectures");
 
                 return Command::SUCCESS;
             }
 
-            if ($temperature < $this->t->config->getFloat('temperature_min')) {
-                $changed = $this->t->states->set(E::TEMPERATURE, 'state_5', true, "Temperature - ERREUR Trop froid - {$temperature}°C");
-            } elseif ($temperature > $this->t->config->getFloat('temperature_max')) {
-                $changed = $this->t->states->set(E::TEMPERATURE, 'state_6', true, "Temperature - ERREUR Trop chaud - {$temperature}°C");
-            } else {
-                $changed = $this->t->states->set(E::TEMPERATURE, 'state_7', false, "Temperature - OK - {$temperature}°C");
-            }
-            if ($minute % 15 === 0 || $changed) {
-                $this->measures->add(MeasureRepository::WATER_TEMPERATURE, $temperature);
-            }
+            [$state, $error, $message] = Levels::temperature(
+                $temperature,
+                $this->t->config->getFloat('temperature_min'),
+                $this->t->config->getFloat('temperature_max')
+            );
+            $this->t->states->set(E::TEMPERATURE, $state, $error, $message);
+            $this->measures->add(MeasureRepository::WATER_TEMPERATURE, $temperature); // un point toutes les 5 min sur la courbe
             $this->heater->apply($temperature); // coupure du chauffage au-dessus de la température max.
             $this->t->activity->touch(E::CONTROLE_TEMPERATURE);
         } catch (\Throwable $e) {
             $this->t->logs->log($e->getMessage());
-            $this->t->states->set(E::TEMPERATURE, 'state_4', true, 'Cron temperature - ERREUR - ' . $e->getMessage());
+            $this->t->states->set(E::TEMPERATURE, 'state_4', true, 'Cron température - ERREUR - ' . $e->getMessage());
 
             return Command::FAILURE;
         }
@@ -86,7 +84,7 @@ final class TemperatureCommand extends Command
         }
         $value = $this->sensors->parse($content);
         if ($value === null) {
-            $this->t->states->set(E::TEMPERATURE, 'state_2', true, 'Cron temperature - ERREUR - Format du fichier incorrect (' . $content . ')');
+            $this->t->states->set(E::TEMPERATURE, 'state_2', true, 'Cron température - ERREUR - format du fichier incorrect (' . $content . ')');
         }
 
         return $value;

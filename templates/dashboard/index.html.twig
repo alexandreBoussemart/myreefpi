@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
+    <div data-live="todo">
     {% if overdue is not empty %}
         <div class="row">
             <div class="col-md-12 col-xs-12 col-sm-12 todo-block">
@@ -15,6 +16,7 @@
             </div>
         </div>
     {% endif %}
+    </div>
 
     <div class="row">
         {{ include('dashboard/_quick_actions.html.twig') }}
@@ -25,7 +27,7 @@
 
     {# tuiles d'état : 3 lignes de 4 regroupées par type (DashboardController::TILE_ROWS), fond teinté par groupe #}
     {% for row in tile_rows %}
-        <div class="row tile_count tile-rows" style="--per-row: 4">
+        <div class="row tile_count tile-rows" style="--per-row: 4" data-live="tiles-{{ loop.index }}">
             {% for state in row %}
                 <div class="col-xs-12 tile_stats_count tile-g-{{ tile_groups[state.path] ?? 'autre' }} {{ state.stopped ? 'stopped' : (state.paused ? 'paused' : (state.error ? 'error')) }}">
                     <span class="count_top"><i class="fa {{ state.icon }}"></i> {{ state.label }}</span>
@@ -42,7 +44,7 @@
     </div>
 
     {# contrôle des crons : en bas de page (moins important) ; lignes équilibrées, 5 tuiles au plus par ligne (8 = 2 × 4) #}
-    <div class="row tile_count" style="--per-row: {{ (controles|length / (controles|length / 5)|round(0, 'ceil'))|round(0, 'ceil') }}">
+    <div class="row tile_count" style="--per-row: {{ (controles|length / (controles|length / 5)|round(0, 'ceil'))|round(0, 'ceil') }}" data-live="controles">
         {% for controle in controles %}
             <div class="col-xs-12 tile_stats_count {{ controle.error ? 'error' }}">
                 <span class="count_top"><i class="fa fa-heartbeat"></i> {{ controle.label }}</span>
@@ -68,7 +70,7 @@
                         <div class="col-md-9 col-sm-9 col-xs-9">
                             <input name="value" class="form-control col-md-7 col-xs-12" required="required"
                                    type="number" min="0" step="any" inputmode="decimal"/>
-                            <p class="info">{{ last_change }}</p>
+                            <p class="info" data-live="last-change">{{ last_change }}</p>
                         </div>
                     </div>
                     <div class="ln_solid"></div>

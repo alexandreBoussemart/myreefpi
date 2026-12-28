@@ -156,6 +156,24 @@ final class HardwareController extends AbstractController
     #[Route('/capteurs', name: 'capteurs', methods: ['GET'])]
     public function sensors(GpioClient $gpio, SensorConfigRepository $sensorConfig, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
+        $sensors = $this->readSensors($gpio, $sensorConfig, $projectDir);
+
+        return $this->render('capteurs/index.html.twig', ['sensors' => $sensors, 'gpio_available' => $sensors[0]['raw'] !== null]);
+    }
+
+    /** AJAX (page Capteurs, chaque seconde) : contact lu et état de chaque capteur, null si le service GPIO est injoignable. */
+    #[Route('/capteurs/etat', name: 'capteurs_etat', methods: ['GET'])]
+    public function sensorStates(GpioClient $gpio, SensorConfigRepository $sensorConfig, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    {
+        return $this->json(array_map(
+            fn(array $s) => ['raw' => $s['raw'], 'alert' => $s['is_alert']],
+            array_column($this->readSensors($gpio, $sensorConfig, $projectDir), null, 'name'),
+        ), headers: ['Cache-Control' => 'no-store']);
+    }
+
+    /** @return non-empty-list<array{name: string, label: string, ok: string, alert: string, alert_raw: int, bcm: int, pin: int, inverted: bool, raw: ?int, is_alert: ?bool, normal_text: string, inverse_text: string}> */
+    private function readSensors(GpioClient $gpio, SensorConfigRepository $sensorConfig, string $projectDir): array
+    {
         $pins = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR)['inputs'];
         try {
             $raw = $gpio->read(array_keys(Levels::SENSORS));
@@ -181,7 +199,7 @@ final class HardwareController extends AbstractController
             ];
         }
 
-        return $this->render('capteurs/index.html.twig', ['sensors' => $sensors, 'gpio_available' => $raw !== null]);
+        return $sensors;
     }
 
     #[Route('/capteurs', name: 'capteurs_save', methods: ['POST'])]

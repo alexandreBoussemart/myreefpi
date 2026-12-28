@@ -83,7 +83,7 @@
                 };
             });
 
-            var dense = points.length > 30;
+            var dense = points.length > 30; // température : un point toutes les 5 min (288 par jour), petits et sans contour
 
             // bornes de l'axe Y : échelle suggérée élargie aux valeurs réelles (+5 %), jamais négative pour des grandeurs positives
             var ys = points.map(function (p) { return p.y; });
@@ -107,7 +107,7 @@
                         label: cfg.label,
                         data: points,
                         parsing: false,
-                        borderWidth: 2.5,
+                        borderWidth: dense ? 1 : 2.5,
                         tension: 0.3,
                         cubicInterpolationMode: 'monotone', // pas de dépassement fictif entre deux mesures
                         borderColor: C.lagoon,
@@ -128,15 +128,15 @@
                         },
                         pointBackgroundColor: function (ctx) { return stateColor(ctx.raw && ctx.raw.s); },
                         pointBorderColor: '#fff',
-                        pointBorderWidth: 1.5,
-                        pointRadius: function (ctx) { return ctx.raw && ctx.raw.s !== 'ok' ? 5 : (dense ? 0 : 3.5); },
+                        pointBorderWidth: dense ? 0 : 1.5,
+                        pointRadius: function (ctx) { return ctx.raw && ctx.raw.s !== 'ok' ? (dense ? 1.6 : 5) : (dense ? 1.4 : 3.5); },
                         pointHoverRadius: 7
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: {duration: 600},
+                    animation: cfg.still ? false : {duration: 600},
                     interaction: {mode: 'nearest', axis: 'x', intersect: false},
                     layout: {padding: {top: 6, right: 18}},
                     scales: {
@@ -184,4 +184,21 @@
             });
         }
     };
+
+    // données dans le panneau (_partials/panel_chart.html.twig) ; redessiné sans animation quand live.js l'actualise
+    function renderAll(root, still) {
+        root.querySelectorAll('.reef-chart-data').forEach(function (data) {
+            var cfg = JSON.parse(data.textContent);
+            cfg.still = still;
+            window.ReefChart.render(cfg);
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () { renderAll(document, false); });
+    document.addEventListener('live:before', function (e) {
+        e.target.querySelectorAll('canvas').forEach(function (canvas) {
+            var chart = Chart.getChart(canvas);
+            if (chart) { chart.destroy(); }
+        });
+    });
+    document.addEventListener('live:after', function (e) { renderAll(e.target, true); });
 })();

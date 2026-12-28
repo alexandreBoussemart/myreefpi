@@ -8,7 +8,7 @@
                 <h2><i class="fa fa-calendar"></i> Calendrier &amp; nourrissage <small><a href="{{ path('nourrissage') }}">programmation des nourrisseurs</a></small></h2>
                 <div class="clearfix"></div>
             </div>
-            <div class="x_content2">
+            <div class="x_content2" data-live="calendrier">
                 <div class="feed-dashboard">
                     {{ include('nourrissage/_today.html.twig', {today: feeding_today, skipped: feeding_skipped, auto: feeding_auto, pause: feeding_pause}) }}
                 </div>

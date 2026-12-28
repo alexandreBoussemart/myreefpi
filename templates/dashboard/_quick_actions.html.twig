@@ -1,7 +1,7 @@
 <div class="col-md-6 col-xs-12 col-sm-12">
     <div class="x_panel">
         <div class="x_title"><h2>Actions rapides</h2><div class="clearfix"></div></div>
-        <div class="x_content">
+        <div class="x_content" data-live="actions">
             <form id="actions-rapides" method="post" action="{{ path('quick_actions') }}"
                   class="form-horizontal form-label-left switch-state">
                 {{ include('_partials/csrf.html.twig') }}
@@ -21,14 +21,14 @@
             {% for type, label in pauses %}
                 <div class="form-group form-timer">
                     <div class="timer-forms">
-                        <form method="post" action="{{ path('timer_pause', {type: type}) }}" class="form-horizontal form-label-left switch-timer">
+                        <form method="post" action="{{ path('timer_pause', {type: type}) }}" class="form-horizontal form-label-left switch-timer" data-loader="Mise en pause…">
                             {{ include('_partials/csrf.html.twig') }}
                             <button type="submit" class="btn btn-default {{ timers[type] ? 'haveTimer' : 'noTimer' }}">
                                 <i class="fa {{ {brassage: 'fa-refresh', remontee: 'fa-arrow-circle-up', filtre_rouleau: 'fa-film'}[type] ?? 'fa-clock-o' }}"></i> {{ label }}
                             </button>
                         </form>
                         {% if timers[type] %}
-                            <form method="post" action="{{ path('timer_resume', {type: type}) }}" class="form-horizontal form-label-left switch-timer">
+                            <form method="post" action="{{ path('timer_resume', {type: type}) }}" class="form-horizontal form-label-left switch-timer" data-loader="Reprise en cours…">
                                 {{ include('_partials/csrf.html.twig') }}
                                 <button type="submit" class="btn" aria-label="{{ type == 'brassage' or type == 'remontee' ? 'Rallumer maintenant' : 'Fin de la pause' }}" title="{{ type == 'brassage' or type == 'remontee' ? 'Rallumer maintenant' : 'Fin de la pause' }}"><i class="fa fa-close"></i></button>
                             </form>
@@ -39,7 +39,7 @@
             {% endfor %}
             <div class="form-group form-timer">
                 <div class="timer-forms">
-                    <form method="post" action="{{ path('dosage_prime') }}" class="form-horizontal form-label-left switch-timer">
+                    <form method="post" action="{{ path('dosage_prime') }}" class="form-horizontal form-label-left switch-timer" data-loader="Amorçage des pompes en cours…">
                         {{ include('_partials/csrf.html.twig') }}
                         <button type="submit" class="btn btn-default btn-prime" title="Fait tourner les 3 pompes doseuses ensemble pendant {{ prime_seconds }} s (durée : Configuration › Réglages)"
                                 onclick="return confirm('Faire tourner les 3 pompes doseuses pendant {{ prime_seconds }} secondes ?')">
@@ -50,7 +50,7 @@
             </div>
             <div class="form-group form-timer">
                 <div class="timer-forms">
-                    <form method="post" action="{{ path('timer_water_change') }}" class="form-horizontal form-label-left switch-timer pause-pop-wrap">
+                    <form method="post" action="{{ path('timer_water_change') }}" class="form-horizontal form-label-left switch-timer pause-pop-wrap" data-loader="Mise en pause pour le changement d'eau…">
                         {{ include('_partials/csrf.html.twig') }}
                         <button type="submit" class="btn btn-default btn-changement-eau" aria-describedby="pause-pop-eau">
                             <i class="fa fa-exchange"></i> Changement d'eau

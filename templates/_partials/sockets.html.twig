@@ -6,15 +6,17 @@
         <div class="clearfix"></div>
     </div>
     <div class="x_content2">
+        <div data-live="gpio-down">
         {% if gpio_down %}
             <div class="alert alert-danger" role="alert">
                 <i class="fa fa-exclamation-circle"></i> Service GPIO injoignable : l'état des prises est inconnu et elles ne peuvent pas être pilotées (conteneur <code>gpio</code>, <code>make logs-gpio</code>).
             </div>
         {% endif %}
+        </div>
         <div class="sockets" role="list">
             {% for s in sockets %}
                 {% set state = s.on is same as(null) ? 'unknown' : (s.on ? 'on' : 'off') %}
-                <div class="socket is-{{ state }}" role="listitem" data-name="{{ s.name }}">
+                <div class="socket is-{{ state }}" role="listitem" data-name="{{ s.name }}" data-live="socket-{{ s.name }}">
                     <span class="socket-number{{ s.dc12v ? ' is-12v' }}">{{ s.dc12v ? '12 V' : loop.index }}</span>
                     {% if s.test ?? false %}
                         <span class="socket-auto" title="Test direct : le bouton agit sur le relais et suspend l'automatisme pendant 5 minutes.">test</span>

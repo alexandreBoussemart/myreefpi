@@ -27,7 +27,7 @@
                 </form>
             {% endif %}
             {% if section.items is not empty %}
-            <form method="post" action="{{ path('configuration_save') }}" class="form-horizontal form-label-left">
+            <form method="post" action="{{ path('configuration_save') }}" class="form-horizontal form-label-left" data-unsaved>
                 {{ include('_partials/csrf.html.twig') }}
                 <input type="hidden" name="_tab" value="{{ tab }}">
                 {% for c in section.items %}
@@ -38,7 +38,7 @@
                                 {% set input_type = c.type == 'time' ? 'time' : (c.type == 'numeric' ? 'number' : 'text') %}
                                 <input id="cfg-{{ c.name }}" value="{{ c.value }}" name="{{ c.name }}" class="form-control" required="required"
                                        type="{{ input_type }}"{% if c.min is not null %} min="{{ c.min }}" max="{{ c.max }}" step="1" inputmode="numeric"{% elseif input_type == 'number' %} step="any" inputmode="decimal"{% elseif input_type == 'time' %} step="60"{% endif %}>
-                                {% if c.description %}{{ include('_partials/info.html.twig', {text: c.description, title: c.label}) }}{% endif %}
+                                {% if c.description %}{{ include('_partials/info.html.twig', {text: c.description, title: c.label, default: c.default}) }}{% endif %}
                             </div>
                             {% if c.alert %}<div class="{{ c.alert.class }}" role="alert">{{ c.alert.text }}</div>{% endif %}
                         </div>
@@ -160,7 +160,7 @@
                                 </div>
                             </div>
                             <p class="reef-action-meta">{{ oldest_data ? 'Données conservées depuis le ' ~ oldest_data|date_short : 'Aucune donnée' }}</p>
-                            <form method="post" action="{{ path('configuration_purge') }}">
+                            <form method="post" action="{{ path('configuration_purge') }}" data-loader="Purge en cours…">
                                 {{ include('_partials/csrf.html.twig') }}
                                 <button onclick="return confirm('Supprimer définitivement les mesures et logs de plus de 30 jours ?')" type="submit" class="btn btn-danger btn-block">
                                     <i class="fa fa-trash"></i> Purger > 30 jours
@@ -185,7 +185,7 @@
                     {% if probes is empty %}
                         <p><strong>Aucune sonde détectée sur le bus 1-Wire.</strong> Vérifier le câblage et <code>dtoverlay=w1-gpio</code> (page Câblage).</p>
                     {% else %}
-                        <form method="post" action="{{ path('configuration_probes') }}">
+                        <form method="post" action="{{ path('configuration_probes') }}" data-unsaved>
                             {{ include('_partials/csrf.html.twig') }}
                             <div class="reef-actions">
                                 {% for p in probes %}
@@ -250,7 +250,7 @@
                             les alertes sont seulement journalisées (le mail de test part quand même).
                         {% endif %}
                     </p>
-                    <form id="form-mail" method="post" action="{{ path('configuration_mail') }}" class="form-horizontal form-label-left" autocomplete="off">
+                    <form id="form-mail" method="post" action="{{ path('configuration_mail') }}" class="form-horizontal form-label-left" autocomplete="off" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
                         <div class="mail-grid">
                             <fieldset>
@@ -331,7 +331,7 @@
                         <li>Pour les alertes <strong>critiques</strong> : dans Réglages iOS › Notifications › ntfy, activer les <strong>notifications urgentes</strong> (« Time Sensitive »), pour qu'elles passent le mode Concentration.</li>
                     </ol>
                     <p class="help-block"><i class="fa fa-lock"></i> Sur ntfy.sh, n'importe qui connaissant le sujet peut lire les notifications : garder un sujet long et aléatoire.</p>
-                    <form id="form-push" method="post" action="{{ path('configuration_push') }}" class="form-horizontal form-label-left" autocomplete="off">
+                    <form id="form-push" method="post" action="{{ path('configuration_push') }}" class="form-horizontal form-label-left" autocomplete="off" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
                         <div class="form-group">
                             <label class="control-label col-md-5 col-sm-5 col-xs-6" for="push_enabled">Notifications iPhone</label>
@@ -405,7 +405,7 @@
                         <li><span class="level-badge is-ok">Retour à la normale</span> priorité basse, pour les sources envoyées</li>
                         <li><span class="level-badge is-aucune">Aucune</span> jamais sur l'iPhone (mail seulement)</li>
                     </ul>
-                    <form id="form-levels" method="post" action="{{ path('configuration_alert_levels') }}">
+                    <form id="form-levels" method="post" action="{{ path('configuration_alert_levels') }}" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
                         <table class="table table-striped gpio-table levels-table">
                             <tbody>
@@ -457,7 +457,7 @@
                             <label for="ha-token">Jeton secret</label>
                             <input id="ha-token" class="form-control ha-token" readonly value="{{ ha_token }}">
                         </div>
-                        <form method="post" action="{{ path('configuration_ha_token') }}">
+                        <form method="post" action="{{ path('configuration_ha_token') }}" data-loader="Création du jeton…">
                             {{ include('_partials/csrf.html.twig') }}
                             <button type="submit" class="btn btn-default" onclick="return confirm('Créer un nouveau jeton ? L\'ancien ne fonctionnera plus dans Home Assistant.')"><i class="fa fa-refresh"></i> Nouveau jeton</button>
                         </form>
@@ -477,6 +477,7 @@
             <div class="x_panel">
                 <div class="x_title"><h2><i class="fa fa-exchange"></i> MQTT · Home Assistant <small>prises, actions et capteurs dans Home Assistant, commandes vocales Google</small></h2><div class="clearfix"></div></div>
                 <div class="x_content2">
+                    <div data-live="mqtt">
                     <p class="mqtt-state mqtt-state-{{ mqtt_state.connected ? 'ok' : (mqtt.enabled ? 'error' : 'off') }}" role="status">
                         <i class="fa fa-circle"></i>
                         {% if not mqtt_state.running %}Pont arrêté (conteneur <code>mqtt</code> non démarré)
@@ -484,13 +485,14 @@
                         {% else %}Non connecté{{ mqtt_state.error ? ' : ' ~ mqtt_state.error }}{% endif %}
                     </p>
                     {% if mqtt_state.last_command %}<p class="help-block">Dernière commande : {{ mqtt_state.last_command }}{% if mqtt_state.last_command_at %} ({{ mqtt_state.last_command_at|date('d/m H:i') }}){% endif %}</p>{% endif %}
+                    </div>
                     <ol class="push-steps">
                         <li>Dans Home Assistant : module complémentaire <strong>Mosquitto broker</strong> et intégration <strong>MQTT</strong> (découverte activée), et un identifiant pour AQUA (options du module Mosquitto › <code>logins</code>, ou un utilisateur Home Assistant dédié).</li>
                         <li>Renseigner ci-dessous l'adresse de Home Assistant (ex. <code>192.168.1.133</code>), le port 1883 et l'identifiant, activer, enregistrer.</li>
                         <li>L'appareil <strong>« {{ constant('App\\Domain\\HomeAssistantMqtt::DEVICE_NAME') }} »</strong> apparaît dans Paramètres › Appareils et services › MQTT, avec ses prises, ses boutons et ses capteurs.</li>
                         <li>Les exposer à Google (Paramètres › Assistants vocaux › Exposer) et leur donner un alias court (« Pompe de remontée »…), puis dire les phrases de l'encart « Commandes vocales ».</li>
                     </ol>
-                    <form id="form-mqtt" method="post" action="{{ path('configuration_mqtt') }}" class="form-horizontal form-label-left" autocomplete="off">
+                    <form id="form-mqtt" method="post" action="{{ path('configuration_mqtt') }}" class="form-horizontal form-label-left" autocomplete="off" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
                         <div class="form-group">
                             <label class="control-label col-md-5 col-sm-5 col-xs-6" for="mqtt_enabled">Pont MQTT</label>

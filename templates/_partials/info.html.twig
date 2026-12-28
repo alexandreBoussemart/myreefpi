@@ -1,10 +1,11 @@
-{# Petite icône « i » + bulle d'aide au survol / au toucher (thème récif). Paramètres : text, title (optionnel) #}
-<span class="reef-info" tabindex="0" role="button" aria-expanded="false" aria-label="Aide : {{ text }}">
+{# Petite icône « i » + bulle d'aide au survol / au toucher (thème récif). Paramètres : text, title, default (valeur par défaut) ; les deux derniers optionnels #}
+<span class="reef-info" tabindex="0" role="button" aria-expanded="false" aria-label="Aide : {{ text }}{{ default ?? null ? ' Valeur par défaut : ' ~ default }}">
     <i class="fa fa-info" aria-hidden="true"></i>
     <span class="reef-info-pop" role="tooltip">
         <img class="reef-info-fish" src="{{ asset('build/img/clownfish.svg') }}" alt="">
         {% if title is defined and title %}<strong class="reef-info-title">{{ title }}</strong>{% endif %}
         <span class="reef-info-text">{{ text }}</span>
+        {% if default ?? null %}<span class="reef-info-default">Valeur par défaut : <strong>{{ default }}</strong></span>{% endif %}
         <span class="reef-info-bubbles" aria-hidden="true"><i></i><i></i><i></i></span>
     </span>
 </span>

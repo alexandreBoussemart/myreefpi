@@ -1,6 +1,6 @@
 {# Panneau graphique : title, chart (App\Service\ChartBuilder), cols (classes de colonne, défaut : demi-largeur), empty (texte sans donnée) #}
 <div class="{{ cols ?? 'col-md-6 col-sm-6' }} col-xs-12">
-    <div class="x_panel reef-chart-panel{{ chart.outOfRange.summary ? ' has-alert' }}">
+    <div class="x_panel reef-chart-panel{{ chart.outOfRange.summary ? ' has-alert' }}" data-live="chart-{{ chart.id }}">
         <div class="x_title">
             <h2>{{ title }}</h2>
             <div class="reef-chart-badges">
@@ -23,7 +23,8 @@
             <div class="x_content2 reef-chart-box">
                 <canvas id="{{ chart.id }}"></canvas>
             </div>
+            {# lu par reef-charts.js, au chargement et à chaque actualisation #}
+            <script type="application/json" class="reef-chart-data">{{ chart|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
         {% endif %}
     </div>
 </div>
-{% if chart.points is not empty %}<script>document.addEventListener('DOMContentLoaded', function () { ReefChart.render({{ chart|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}); });</script>{% endif %}

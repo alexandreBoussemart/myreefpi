@@ -2,7 +2,7 @@
  * Script commun de l'interface (sans dépendance, remplace jQuery, Bootstrap JS, Switchery, DataTables et Gentelella).
  *   Aqua.post(url, données) : POST avec le jeton CSRF (<meta name="csrf-token">), données = FormData, formulaire ou objet
  *   Aqua.showTab('#id')     : affiche un onglet (.nav-tabs a[data-toggle="tab"])
- *   showLoader() / hideLoader() : aquarium « Enregistrement… »
+ *   showLoader(texte) / hideLoader() : aquarium avec « Enregistrement… » ou le texte donné (formulaires : data-loader="…")
  * Menu latéral réduit (mémorisé), onglets mémorisés dans l'URL, interrupteurs enregistrés en AJAX, barres de progression,
  * bouton Run des crons, horloge de la barre du haut, messages flash, tableaux triables / filtrables (table[data-table]).
  */
@@ -43,9 +43,12 @@
         return (d && typeof d === 'object' ? d.message : d) || ('Erreur ' + res.status);
     }
 
-    function showLoader() {
+    function showLoader(text) {
         var mask = document.querySelector('.loading-mask');
-        if (mask) { mask.style.display = 'flex'; }
+        if (mask) {
+            mask.querySelector('.reef-loader-text').textContent = typeof text === 'string' && text ? text : 'Enregistrement…';
+            mask.style.display = 'flex';
+        }
     }
 
     function hideLoader() {
@@ -118,7 +121,7 @@
     // ---- bouton Run (liste des crons) ----
     on('click', '.btn-run', function (e, btn) {
         e.preventDefault();
-        showLoader();
+        showLoader('Exécution en cours…');
         post(btn.getAttribute('data-url'), {file: btn.getAttribute('data-file')}).then(function (res) {
             window.alert(message(res));
         }, function () {
@@ -280,6 +283,8 @@
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(); }
             });
         });
+        // lignes actualisées (live.js) : tri, page et recherche conservés
+        table.addEventListener('live:rows', function (e) { rows = e.detail; render(); });
         top.querySelector('select').addEventListener('change', function () { state.size = +this.value; state.page = 0; render(); });
         top.querySelector('input').addEventListener('input', function () { state.query = this.value.trim(); state.page = 0; render(); });
         render();

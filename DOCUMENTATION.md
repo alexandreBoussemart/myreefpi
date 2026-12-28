@@ -2,11 +2,13 @@
 
 Documentation complète, page par page, et guide technique. Présentation et captures d'écran : [README](README.md).
 
-Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs (poissons et coraux), filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.1.1**.
+Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs (poissons et coraux), filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.2.0**.
 
 **Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · three.js · Docker.
 
 ## Fonctionnalités
+
+Toutes les pages se mettent à jour **sans rechargement** : états, prises, graphiques, journaux et historiques toutes les 5 s environ, capteurs chaque seconde. Un réglage en cours de saisie n'est jamais effacé.
 
 ### Accueil (tableau de bord)
 - **To Do list** (titre, bordure et liseré du haut en rouge) : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
@@ -60,7 +62,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 
 ### Filtre à rouleau
 - Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
-- Bouton « Avancer maintenant », réglages, schéma de branchement, historique.
+- Bouton « Avancer maintenant », réglages, historique (branchement : page Câblage).
 - **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
 - **Marche manuelle** : boutons Start / Stop sous le modèle 3D (2 min max., moteur coupé tout seul si la page se ferme).
 - **Calibrer une avance** : Start fait tourner le moteur (chrono au dixième de seconde), Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
@@ -71,7 +73,7 @@ Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Ras
 - **Calibrage** : amorçage, puis on choisit 50 ou 100 ml, Start, et Stop quand l'éprouvette atteint le trait (chrono au dixième, 5 min max.) : le débit est calculé et enregistré ; vérification sur 50 ml. Jamais de dose sans calibrage. Une seule pompe à la fois.
 - **Conseils** (méthode Balling Zoanthus) :
   - **Réglages** : volume du bac (150 L), concentration des solutions 1 et 2 ; le Balling 3 n'a pas de réglage (même volume que le 1, il apporte le magnésium).
-  - **Préparer 5 L de solution** : 3 encarts côte à côte avec les quantités de chaque bidon (358 g de Zoa Calcium + 25 ml d'oligo-éléments 1 et 25 ml d'oligo-éléments 2 ; 420 g de Zoa Bicarbo + 25 ml d'oligo-éléments 3 ; 122 g de Zoa Mineral sans oligo-éléments) et les étapes.
+  - **Préparer 5 L de solution** (en haut de l'onglet Programmation) : 3 encarts côte à côte avec les quantités de chaque bidon (358 g de Zoa Calcium + 25 ml d'oligo-éléments 1 et 25 ml d'oligo-éléments 2 ; 420 g de Zoa Bicarbo + 25 ml d'oligo-éléments 3 ; 122 g de Zoa Mineral sans oligo-éléments) et les étapes.
   - **Dose de départ** : 20 ml pour 100 L par jour de chaque solution.
   - **Ajustement** : d'après les deux dernières analyses de Ca et de KH et les doses versées, l'onglet calcule la consommation et les ml/jour à programmer. Hausse plafonnée à 20 mg/l de Ca et 0,5 °dKH par jour. Balling 3 au même volume que le Balling 1.
   - **Magnésium** : suivi de la dernière analyse.

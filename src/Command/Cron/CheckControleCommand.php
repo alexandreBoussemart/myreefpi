@@ -32,13 +32,13 @@ final class CheckControleCommand extends Command
                     $alive = $this->t->activity->existsBetween($controle, $from, $to);
                 }
                 $alive
-                    ? $this->t->states->set($controle, 'state_1', false, "Cron controle {$controle} - OK")
+                    ? $this->t->states->set($controle, 'state_1', false, "Cron contrôle {$controle} - OK")
                     : $this->t->states->set($controle, 'state_2', true, $errorMessage);
             }
-            $this->t->states->set('controle', 'state_1', false, 'Cron controle - OK', true);
+            $this->t->states->set('controle', 'state_1', false, 'Cron contrôle - OK', true);
         } catch (\Throwable $e) {
             $this->t->logs->log($e->getMessage());
-            $this->t->states->set('controle', 'state_2', true, 'Cron controle - ERREUR - ' . $e->getMessage());
+            $this->t->states->set('controle', 'state_2', true, 'Cron contrôle - ERREUR - ' . $e->getMessage());
 
             return Command::FAILURE;
         }

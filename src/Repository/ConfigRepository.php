@@ -16,6 +16,25 @@ final class ConfigRepository
         'duree_amorcage_pompes' => [1, 120, 15],
     ];
 
+    /** Valeurs d'origine affichées dans les bulles d'aide de Configuration (les réglages bornés viennent de BOUNDS). */
+    private const DEFAULTS = [
+        'check_changement_eau' => '14', 'check_clean_refuge' => '45', 'check_clean_ecumeur' => '30', 'check_clean_pompes' => '350', 'check_analyse_eau' => '10',
+        'temperature_min' => '23', 'temperature_max' => '27', 'temps_rappel_mail' => '-45 minutes', 'debit_pompe_osmolateur' => '10',
+        'timer_ecumeur' => '25 minutes', 'timer_osmolateur' => '25 minutes', 'timer_brassage' => '25 minutes', 'timer_remontee' => '25 minutes', 'timer_filtre_rouleau' => '25 minutes',
+        'eclairage_refuge_debut' => '22:30', 'eclairage_refuge_fin' => '10:00', 'eclairage_aquarium_debut' => '10:00', 'eclairage_aquarium_fin' => '22:00',
+    ];
+
+    /** Valeur par défaut d'un réglage, avec l'unité donnée entre parenthèses dans son libellé (« 25 secondes », « 23 °C »). */
+    public static function defaultLabel(string $name, string $label): ?string
+    {
+        $value = isset(self::BOUNDS[$name]) ? (string)self::BOUNDS[$name][2] : (self::DEFAULTS[$name] ?? null);
+        if ($value === null) {
+            return null;
+        }
+
+        return $value . (preg_match('/\(([^()]+)\)\s*$/u', $label, $m) ? ' ' . $m[1] : '');
+    }
+
     public function __construct(private readonly Connection $db)
     {
     }

@@ -96,6 +96,8 @@ final class DashboardController extends AbstractController
                     $stopped => self::STOP_SWITCHES[$state['path']],
                     $paused => $until ? "jusqu'à " . $until->format('H:i') : '',
                     $resuming => 'pause terminée, relecture du capteur',
+                    $state['path'] === E::TEMPERATURE && $state['value'] === 'state_5' => sprintf('trop basse : %s (minimum %s °C)', $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'), str_replace('.', ',', (string)$config->getFloat('temperature_min'))),
+                    $state['path'] === E::TEMPERATURE && $state['value'] === 'state_6' => sprintf('trop haute : %s (maximum %s °C)', $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'), str_replace('.', ',', (string)$config->getFloat('temperature_max'))),
                     $state['path'] === E::TEMPERATURE && !$state['error'] => $alerts->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
                     default => self::lastPart($state['message']),
                 },

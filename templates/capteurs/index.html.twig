@@ -11,33 +11,31 @@
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content2">
-                    {% if not gpio_available %}
-                        <div class="alert alert-danger" role="alert">
-                            <i class="fa fa-exclamation-circle"></i> Service GPIO injoignable : les valeurs ne peuvent pas être lues (le sens reste réglable).
-                        </div>
-                    {% endif %}
-                    <form method="post" action="{{ path('capteurs_save') }}">
+                    <div class="alert alert-danger" role="alert" id="sensors-down"{% if gpio_available %} style="display: none"{% endif %}>
+                        <i class="fa fa-exclamation-circle"></i> <span>Service GPIO injoignable : les valeurs ne peuvent pas être lues (le sens reste réglable).</span>
+                    </div>
+                    <form method="post" action="{{ path('capteurs_save') }}" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
-                        <table class="table table-striped table-bordered gpio-table sensors-table">
+                        <table class="table table-striped table-bordered gpio-table sensors-table m-cards" id="sensors-live" data-url="{{ path('capteurs_etat') }}">
                             <thead>
                             <tr><th>Capteur</th><th>GPIO (broche)</th><th>Contact lu</th><th>État</th><th>Sens</th></tr>
                             </thead>
                             <tbody>
                             {% for s in sensors %}
-                                <tr>
-                                    <td><strong>{{ s.label }}</strong><br><code>{{ s.name }}</code></td>
-                                    <td>GPIO {{ s.bcm }} (broche {{ s.pin }})</td>
-                                    <td>
+                                <tr data-name="{{ s.name }}" data-ok="{{ s.ok }}" data-alert="{{ s.alert }}">
+                                    <td class="m-head"><strong>{{ s.label }}</strong><br><code>{{ s.name }}</code></td>
+                                    <td data-label="Branchement">GPIO {{ s.bcm }} (broche {{ s.pin }})</td>
+                                    <td class="sensor-live-contact" data-label="Contact lu">
                                         {% if s.raw is null %}—{% else %}
                                             <span class="sensor-contact"><i class="fa {{ s.raw == 0 ? 'fa-circle' : 'fa-circle-o' }}"></i> {{ s.raw == 0 ? 'Fermé' : 'Ouvert' }} <small>({{ s.raw }})</small></span>
                                         {% endif %}
                                     </td>
-                                    <td>
+                                    <td class="sensor-live-state" data-label="État">
                                         {% if s.is_alert is null %}<span class="sensor-state is-unknown">Inconnu</span>
                                         {% elseif s.is_alert %}<span class="sensor-state is-alert"><i class="fa fa-exclamation-triangle"></i> {{ s.alert }}</span>
                                         {% else %}<span class="sensor-state is-ok"><i class="fa fa-check"></i> {{ s.ok }}</span>{% endif %}
                                     </td>
-                                    <td>
+                                    <td class="m-full" data-label="Sens">
                                         <label class="sr-only" for="sens-{{ s.name }}">Sens de {{ s.label }}</label>
                                         <select id="sens-{{ s.name }}" name="sens[{{ s.name }}]" class="form-control">
                                             <option value="normal"{{ not s.inverted ? ' selected' }}>{{ s.normal_text }} (par défaut)</option>
@@ -50,17 +48,72 @@
                         </table>
                         <div class="sensors-actions">
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
-                            <a href="{{ path('capteurs') }}" class="btn btn-default"><i class="fa fa-refresh"></i> Relire les capteurs</a>
                         </div>
                     </form>
                     <p class="info">
                         <i class="fa fa-info-circle"></i>
                         Entrées avec résistance de tirage : contact <strong>ouvert</strong> = 1, contact <strong>fermé</strong> (relié à la masse) = 0.
-                        Pour régler le sens d'un flotteur : le mettre dans la position « alerte » (soulevé ou baissé), cliquer sur « Relire les capteurs » et choisir le sens pour que l'état affiché corresponde.
+                        Pour régler le sens d'un flotteur : le mettre dans la position « alerte » (soulevé ou baissé), attendre une seconde (les valeurs s'actualisent toutes seules), choisir le sens qui correspond à l'état réel, puis enregistrer.
                         Le sens s'applique à l'osmolateur, l'écumeur, le bailling et la cuve d'eau osmosée, sous 30 s.
                     </p>
                 </div>
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    // contact lu et état relus chaque seconde ; les menus « Sens » ne sont pas touchés (réglage en cours conservé)
+    document.addEventListener('DOMContentLoaded', function () {
+        var table = document.getElementById('sensors-live'), down = document.getElementById('sensors-down');
+        if (!table || !window.fetch) { return; }
+        function show(cell, key, cls, icon, text, small) {
+            if (cell.dataset.shown === key) { return; }
+            cell.dataset.shown = key;
+            var span = document.createElement('span');
+            span.className = cls;
+            if (icon) {
+                var i = document.createElement('i');
+                i.className = 'fa ' + icon;
+                span.append(i, ' ');
+            }
+            span.append(text);
+            if (small) {
+                var s = document.createElement('small');
+                s.textContent = small;
+                span.append(' ', s);
+            }
+            cell.replaceChildren(span);
+        }
+        function render(data, error) {
+            var unread = false;
+            table.querySelectorAll('tr[data-name]').forEach(function (row) {
+                var v = data[row.dataset.name] || {raw: null, alert: null};
+                var contact = row.querySelector('.sensor-live-contact'), state = row.querySelector('.sensor-live-state');
+                if (v.raw === null) {
+                    unread = true;
+                    show(contact, 'null', '', '', '—');
+                    show(state, 'null', 'sensor-state is-unknown', '', 'Inconnu');
+                    return;
+                }
+                show(contact, String(v.raw), 'sensor-contact', v.raw === 0 ? 'fa-circle' : 'fa-circle-o', v.raw === 0 ? 'Fermé' : 'Ouvert', '(' + v.raw + ')');
+                show(state, String(v.alert), 'sensor-state ' + (v.alert ? 'is-alert' : 'is-ok'), v.alert ? 'fa-exclamation-triangle' : 'fa-check', v.alert ? row.dataset.alert : row.dataset.ok);
+            });
+            down.style.display = unread ? '' : 'none'; // .alert est en display: flex, l'attribut hidden ne suffit pas
+            if (unread) {
+                down.querySelector('span').textContent = error || 'Service GPIO injoignable : les valeurs ne peuvent pas être lues (le sens reste réglable).';
+            }
+        }
+        function tick() {
+            if (document.hidden) { setTimeout(tick, 1000); return; }
+            fetch(table.dataset.url, {headers: {'X-Requested-With': 'XMLHttpRequest'}, cache: 'no-store'})
+                .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+                .then(function (data) { render(data); }, function () { render({}, 'Serveur injoignable ou session expirée : nouvel essai en cours, sinon recharger la page.'); })
+                .finally(function () { setTimeout(tick, 1000); });
+        }
+        setTimeout(tick, 1000);
+    });
+    </script>
 {% endblock %}

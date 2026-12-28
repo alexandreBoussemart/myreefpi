@@ -11,9 +11,9 @@
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content2">
-                    <form method="post" action="{{ path('crons_save') }}">
+                    <form method="post" action="{{ path('crons_save') }}" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
-                        <table class="table table-striped table-bordered">
+                        <table class="table table-striped table-bordered m-cards crons-table">
                             <thead>
                             <tr>
                                 <th>Commande</th>
@@ -27,15 +27,15 @@
                             <tbody>
                             {% for task in tasks %}
                                 <tr>
-                                    <td><code>{{ task.name }}</code><br><small>{{ task.description }}</small></td>
-                                    <td>
+                                    <td class="m-head"><code>{{ task.name }}</code><br><small>{{ task.description }}</small></td>
+                                    <td class="m-full cron-plan" data-label="Planification (min h j mois jsem)">
                                         <input type="text" name="expression[{{ task.name }}]" value="{{ task.expression }}"
                                                class="form-control{{ task.valid ? '' : ' alert-danger' }}" required pattern="\S+( \S+){4}">
                                         <small>{{ task.human }}</small>
                                     </td>
-                                    <td class="text-center"><input type="checkbox" name="enabled[{{ task.name }}]" {{ task.enabled ? 'checked' }}></td>
-                                    <td>{{ task.next ? task.next|date_fr : '—' }}</td>
-                                    <td>
+                                    <td class="text-center cron-on" data-label="Actif"><input type="checkbox" name="enabled[{{ task.name }}]" {{ task.enabled ? 'checked' }}></td>
+                                    <td data-live="next-{{ task.name }}" data-label="Prochaine">{{ task.next ? task.next|date_fr : '—' }}</td>
+                                    <td data-live="last-{{ task.name }}" data-label="Dernière">
                                         {% if task.last_started_at %}
                                             {{ task.last_started_at|date_fr }}
                                             {% if task.last_exit_code is not null %}
@@ -51,7 +51,7 @@
                                             —
                                         {% endif %}
                                     </td>
-                                    <td><button data-file="{{ task.name }}" data-url="{{ path('crons_run') }}" class="btn btn-default btn-run" type="button"><i class="fa fa-play"></i> Run</button></td>
+                                    <td class="cron-run"><button data-file="{{ task.name }}" data-url="{{ path('crons_run') }}" class="btn btn-default btn-run" type="button"><i class="fa fa-play"></i> Run</button></td>
                                 </tr>
                             {% endfor %}
                             </tbody>

@@ -68,8 +68,23 @@ final class Levels
     public static function ecumeur(array $values): array
     {
         return (int)$values['ecumeur_godet'] === 0
-            ? ['state_1', true, 'Ecumeur - ERREUR - niveau godet trop haut']
-            : ['state_2', false, 'Ecumeur - niveau godet OK'];
+            ? ['state_1', true, 'Écumeur - ERREUR - niveau godet trop haut']
+            : ['state_2', false, 'Écumeur - niveau godet OK'];
+    }
+
+    /**
+     * Température de l'eau par rapport aux seuils (la valeur reste en dernière partie : remplacée dans les rappels).
+     * @return array{0: string, 1: bool, 2: string}
+     */
+    public static function temperature(float $value, float $min, float $max): array
+    {
+        $display = str_replace('.', ',', (string)$value) . ' °C';
+
+        return match (true) {
+            $value < $min => ['state_5', true, 'Température - ERREUR - eau trop froide - ' . $display],
+            $value > $max => ['state_6', true, 'Température - ERREUR - eau trop chaude - ' . $display],
+            default => ['state_7', false, 'Température - OK - ' . $display],
+        };
     }
 
     /**

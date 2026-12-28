@@ -9,7 +9,7 @@
             <div class="x_panel">
                 <div class="x_title"><h2>Dernière activité</h2><div class="clearfix"></div></div>
                 <div class="x_content2 log">
-                    <ul class="quick-list">
+                    <ul class="quick-list" data-live="activite">
                         {% for a in activity %}
                             <li><i class="fa fa-check-square-o"></i><a href="#"><strong style="text-transform: uppercase">{{ a.label }} </strong>
                                 Dernière mise à jour le <strong>{{ a.created_at|date_fr }}</strong></a></li>
@@ -24,7 +24,7 @@
             <div class="x_panel">
                 <div class="x_title"><h2><i class="fa fa-heartbeat"></i> Santé du Pi <small>alimentation et température, surveillées en continu</small></h2><div class="clearfix"></div></div>
                 <div class="x_content2">
-                    <div class="pi-health">
+                    <div class="pi-health" data-live="sante">
                         {% set uv_alert = health.undervoltage or (health_state and health_state.value == 'state_1') %}
                         <div class="pi-health-item is-{{ not health.available ? 'unknown' : (uv_alert ? 'alert' : 'ok') }}">
                             <i class="fa fa-bolt"></i>
@@ -51,7 +51,7 @@
                         <p class="power-live-legend">Dernière heure, une barre par minute · rouge = au moins une sous-tension dans la minute. Le Pi 4 ne mesure pas sa tension en volts : seulement « sous ~4,63 V ou non ».</p>
                     </div>
                     <p class="info"><i class="fa fa-info-circle"></i> Une alimentation trop faible (ou un câble USB trop fin) provoque plantages et cartes SD abîmées : utiliser l'alimentation officielle 5,1 V 3 A.
-                        Surveillée toutes les 2 s ; une sous-tension reste signalée 24 h.{% if health_state %} État : {{ health_state.message|split(' - ')|slice(1)|join(' - ') }}.{% endif %}</p>
+                        Surveillée toutes les 2 s ; une sous-tension reste signalée 24 h.<span data-live="etat-sante">{% if health_state %} État : {{ health_state.message|split(' - ')|slice(1)|join(' - ') }}.{% endif %}</span></p>
                 </div>
             </div>
         </div>
@@ -60,7 +60,7 @@
         <div class="col-md-12 col-sm-12 col-xs-12">
             <div class="x_panel">
                 <div class="x_title"><h2>Espace disque</h2><div class="clearfix"></div></div>
-                <div class="x_content2 log">
+                <div class="x_content2 log" data-live="disque">
                     <p>Espace utilisé <small>({{ disk.used }}G/{{ disk.total }}G)</small></p>
                     <div class="progress active">
                         <div class="progress-bar progress-bar-striped progress-bar-warning" role="progressbar" data-transitiongoal="{{ disk.percent }}"></div>

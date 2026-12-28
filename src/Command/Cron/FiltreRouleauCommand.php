@@ -80,7 +80,7 @@ final class FiltreRouleauCommand extends Command
         $this->t->activity->touch(E::CONTROLE_FILTRE_ROULEAU);
         if ($this->t->timers->has(E::FILTRE_ROULEAU)) {
             $this->setHighSince(null); // changement d'eau : niveau sans rapport avec l'encrassement du papier
-            $this->t->states->set(E::FILTRE_ROULEAU, 'state_97', false, 'Filtre à rouleau - Pause timer');
+            $this->t->states->set(E::FILTRE_ROULEAU, 'state_97', false, 'Filtre à rouleau - en pause');
 
             return;
         }

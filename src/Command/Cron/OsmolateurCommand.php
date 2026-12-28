@@ -105,7 +105,7 @@ final class OsmolateurCommand extends Command
         if ($this->t->timers->has(E::OSMOLATEUR)) {
             $this->t->relay->off(self::PUMP);
             $this->t->activity->touch(E::CONTROLE_OSMOLATEUR);
-            $this->t->states->set(E::OSMOLATEUR, 'state_97', false, 'Osmolateur - Pause timer');
+            $this->t->states->set(E::OSMOLATEUR, 'state_97', false, 'Osmolateur - en pause');
 
             return;
         }
@@ -126,20 +126,20 @@ final class OsmolateurCommand extends Command
             return; // niveau en mouvement : on relira au prochain passage
         }
         if (!$this->t->status->isEnabled('on_off_osmolateur')) {
-            $this->t->states->set(E::OSMOLATEUR, 'state_5', true, 'Osmolateur - off', true);
+            $this->t->states->set(E::OSMOLATEUR, 'state_5', true, 'Osmolateur - arrêté', true);
 
             return;
         }
         switch (Levels::osmolateur($values)) {
             case Levels::OSMO_TROP_HAUT:
                 $this->t->relay->off(self::PUMP);
-                $this->t->states->set(E::OSMOLATEUR, 'state_1', true, 'Osmolateur - ERREUR - niveau eau TO HIGHT');
+                $this->t->states->set(E::OSMOLATEUR, 'state_1', true, "Osmolateur - ERREUR - niveau d'eau trop haut");
                 break;
             case Levels::OSMO_OK:
                 if ($this->t->states->isIn(E::OSMOLATEUR, ['state_3']) && !$this->topUp($topUpSeconds)) {
                     break; // trop haut pendant l'appoint : état déjà mis à jour
                 }
-                $this->t->states->set(E::OSMOLATEUR, 'state_2', false, 'Osmolateur - niveau eau OK');
+                $this->t->states->set(E::OSMOLATEUR, 'state_2', false, "Osmolateur - niveau d'eau OK");
                 break;
             default:
                 if (!$this->t->states->isIn(E::OSMOLATEUR, ['state_8'])) {
@@ -158,7 +158,7 @@ final class OsmolateurCommand extends Command
         while (microtime(true) < $end) {
             if ((int)$this->sensors->read(['osmolateur_trop_haut'])['osmolateur_trop_haut'] === 1) {
                 $this->t->relay->off(self::PUMP);
-                $this->t->states->set(E::OSMOLATEUR, 'state_1', true, 'Osmolateur - ERREUR - niveau eau TO HIGHT');
+                $this->t->states->set(E::OSMOLATEUR, 'state_1', true, "Osmolateur - ERREUR - niveau d'eau trop haut");
 
                 return false;
             }

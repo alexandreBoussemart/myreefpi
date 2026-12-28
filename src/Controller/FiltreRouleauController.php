@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Domain\Equipment as E;
-use App\Domain\GpioWiring;
 use App\Domain\Levels;
 use App\Gpio\GpioClient;
 use App\Gpio\GpioException;
@@ -47,7 +46,6 @@ final class FiltreRouleauController extends AbstractController
         }
         $alertRaw = $inverted ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
         [$min, $max] = ConfigRepository::BOUNDS[FilterRoller::DURATION];
-        $sensorBcm = $config['inputs'][self::SENSOR];
         $motorRelay = $config['relays'][FilterRoller::MOTOR];
 
         return $this->render('filtre_rouleau/index.html.twig', [
@@ -75,11 +73,6 @@ final class FiltreRouleauController extends AbstractController
             'manual_max' => FilterRoller::MAX_MANUAL_SECONDS,
             'roll_limits' => ['low_days' => \App\Service\Reserves::ROLL_LOW_DAYS, 'low_percent' => \App\Service\Reserves::LOW_PERCENT],
             'wiring' => [
-                'sensor_bcm' => $sensorBcm,
-                'sensor_pin' => GpioWiring::physicalPin($sensorBcm),
-                'motor_n' => $motorRelay['n'],
-                'motor_bcm' => $motorRelay['pin'],
-                'motor_pin' => GpioWiring::physicalPin($motorRelay['pin']),
                 'watchdog' => $motorRelay['watchdog'] ?? null,
             ],
             'max_advances' => \App\Command\Cron\FiltreRouleauCommand::MAX_ADVANCES,
