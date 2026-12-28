@@ -4,8 +4,8 @@
  * un maillage par couleur). three.js 0.160.0 servi localement (build/js/vendor/three).
  */
 import * as THREE from 'three';
-import { GLTFLoader } from './vendor/three/GLTFLoader.js';
-import { OrbitControls } from './vendor/three/OrbitControls.js';
+import { GLTFLoader } from './vendor/three-0.188/GLTFLoader.js';
+import { OrbitControls } from './vendor/three-0.188/OrbitControls.js';
 
 /** couleurs des pièces (noms des maillages du GLB = couleurs d'impression) */
 const COLORS = {

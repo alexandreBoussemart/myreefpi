@@ -12,7 +12,7 @@ jobs:
     name: PHP (tests, PHPStan, lints)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -34,8 +34,8 @@ jobs:
     name: Python (service GPIO)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Tests du service GPIO (faux RPi.GPIO)
@@ -47,7 +47,7 @@ jobs:
     name: Test de bout en bout (Docker)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Démarrer l'appli (base de test, faux GPIO, Mailpit)
         run: |
           docker compose -f docker-compose.ci.yml up -d --wait db

@@ -179,7 +179,7 @@ services:
 
   # Compilation du CSS (SCSS -> public/build/css) : docker compose run --rm assets [--watch]
   assets:
-    image: node:22-alpine
+    image: node:24-alpine
     profiles: ["tools"]
     working_dir: /app
     volumes:

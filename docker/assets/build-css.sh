@@ -7,8 +7,8 @@
 set -e
 cd /app
 OUT=public/build/css
-SASS="npx --yes sass@1.83.4"
-PREFIX="npx --yes -p postcss-cli@11.0.0 -p autoprefixer@10.4.20 postcss --use autoprefixer --no-map -r"
+SASS="npx --yes sass@2.3.0"
+PREFIX="npx --yes -p postcss-cli@12.0.0 -p autoprefixer@10.7.1 postcss --use autoprefixer --no-map -r"
 
 build() {
     $SASS --no-source-map --style=compressed assets/src/scss/base.scss "$OUT/base.min.css"
