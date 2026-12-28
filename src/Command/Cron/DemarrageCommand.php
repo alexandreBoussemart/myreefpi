@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Gpio\GpioClient;
+use App\Gpio\GpioException;
 use App\Service\Pauses;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -12,7 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Redémarrage du Raspberry (coupure de courant…) ou du service GPIO : au démarrage, le service met tous les relais au repos
  * (prises NC alimentées : brassage, remontée ; NO coupées). Ce cron le détecte (heure de démarrage du Pi d'après /proc/uptime,
- * du service GPIO d'après « ping »), le signale (journal, mail, iPhone : source « redemarrage ») et recoupe les prises des
+ * du service GPIO d'après « ping »), le signale (journal, puis notification unique de mise en route, source « redemarrage ») et recoupe les prises des
  * pauses en cours (pause brassage / remontée, changement d'eau, mode nourrissage). Dernières heures connues : var/state/demarrage.json.
  */
 #[AsCommand('app:cron:demarrage', 'Détecte un redémarrage du Pi ou du service GPIO, alerte et réapplique les pauses')]
@@ -43,6 +44,10 @@ final class DemarrageCommand extends Command
     {
         try {
             $this->tick();
+        } catch (GpioException $e) {
+            $output->writeln($e->getMessage()); // les crons d'équipement alertent déjà
+
+            return Command::FAILURE;
         } catch (\Throwable $e) {
             $this->t->reportError('demarrage', $e);
 
@@ -52,7 +57,7 @@ final class DemarrageCommand extends Command
         return Command::SUCCESS;
     }
 
-    /** @return string|null message d'alerte envoyé (null : rien de nouveau) */
+    /** @return string|null message du redémarrage (null : rien de nouveau) */
     public function tick(): ?string
     {
         $file = $this->varDir . '/state/demarrage.json';
@@ -87,8 +92,7 @@ final class DemarrageCommand extends Command
             $message .= ' Pauses en cours réappliquées : ' . implode(', ', array_map([\App\Domain\Equipment::class, 'relayLabel'], $cut)) . ' recoupées.';
         }
         $this->t->logs->log($message);
-        $this->t->notifier->trySend($title, htmlspecialchars($message));
-        $this->t->push->notify('redemarrage', $title, $message);
+        $this->t->startup->restarted($message); // notification unique quand tout est en route (Mail\StartupReport)
 
         return $message;
     }

@@ -17,6 +17,7 @@ use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
 use App\Service\LevelSensors;
 use App\Service\Relay;
+use App\Service\StartupHold;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ abstract class CronTestCase extends TestCase
     /** @var list<array{url: string, headers: array<string, string>, payload: array<string, mixed>}> notifications iPhone envoyées */
     protected array $pushes = [];
     protected string $varDir;
+    protected float $uptime = 1000.0;
 
     protected function setUp(): void
     {
@@ -94,6 +96,7 @@ abstract class CronTestCase extends TestCase
 
                 return [200, '{}'];
             }),
+            new StartupHold(new ActivityRepository($this->db), $this->varDir, fn() => $this->uptime),
         );
         $this->sensors = new LevelSensors($this->gpio, new SensorConfigRepository($this->db));
     }

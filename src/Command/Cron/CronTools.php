@@ -11,7 +11,9 @@ use App\Repository\LogRepository;
 use App\Repository\StateRepository;
 use App\Repository\StatusRepository;
 use App\Repository\TimerRepository;
+use App\Gpio\GpioException;
 use App\Service\Relay;
+use App\Service\StartupHold;
 
 /** Services communs aux commandes cron. */
 final class CronTools
@@ -26,6 +28,7 @@ final class CronTools
         public readonly Notifier $notifier,
         public readonly Relay $relay,
         public readonly PushNotifier $push,
+        public readonly StartupHold $startup,
     ) {
     }
 
@@ -85,6 +88,13 @@ final class CronTools
     public function reportError(string $script, \Throwable $e): void
     {
         $this->logs->log($e->getMessage());
+        if ($this->startup->active()) { // mise en route : une seule notification à la fin
+            if (!$e instanceof GpioException) {
+                $this->startup->note('script ' . $script . ' : ' . $e->getMessage());
+            }
+
+            return;
+        }
         $this->notifier->trySend('Erreur script ' . $script, htmlspecialchars($e->getMessage()));
         $this->push->notify('systeme', 'Erreur script ' . $script, $e->getMessage());
     }

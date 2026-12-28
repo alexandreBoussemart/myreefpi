@@ -25,6 +25,7 @@ final class SchedulerWorkCommand extends Command
         private readonly CronTaskRepository $tasks,
         private readonly string $projectDir,
         private readonly \App\Repository\LogRepository $logs,
+        private readonly \App\Service\StartupHold $startup,
     ) {
         parent::__construct();
     }
@@ -55,6 +56,7 @@ final class SchedulerWorkCommand extends Command
         // SIGALRM : action par défaut du noyau (tuer le processus), même pendant un appel bloqué.
         // Symfony Console installe sinon son propre gestionnaire PHP, exécuté seulement quand l'appel se débloque.
         pcntl_signal(SIGALRM, SIG_DFL);
+        $this->startup->restart(); // alertes retenues jusqu'à ce que tout tourne
         $logger->info('Planificateur démarré');
         $heartbeat = $this->projectDir . '/' . self::HEARTBEAT_FILE;
         $lastMinute = '';

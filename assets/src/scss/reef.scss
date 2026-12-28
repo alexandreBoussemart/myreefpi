@@ -93,6 +93,12 @@ body .container.body .right_col {
   h2 { color: #fff; font-family: $font-title; }
 }
 
+// picto maison du filtre à rouleau (2 rouleaux, bac en V percé), couleur du texte comme Font Awesome
+.fa-filtre-rouleau::before {
+  content: ""; display: inline-block; width: 1.2em; height: 1.05em; vertical-align: -0.12em; background: currentColor;
+  -webkit-mask: url("../img/filtre-rouleau-icone.svg") no-repeat center / contain; mask: url("../img/filtre-rouleau-icone.svg") no-repeat center / contain;
+}
+
 .menu_section h3 {
   color: rgba($foam, 0.6) !important;
   letter-spacing: 2px;

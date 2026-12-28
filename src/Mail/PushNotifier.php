@@ -55,6 +55,18 @@ class PushNotifier
     }
 
     /**
+     * Source la plus critique d'après les niveaux réglés.
+     * @param non-empty-list<string> $sources
+     */
+    public function mostCritical(array $sources): string
+    {
+        $levels = $this->config->levels();
+        usort($sources, fn(string $a, string $b) => AlertLevels::rank($levels[$b] ?? 'importante') <=> AlertLevels::rank($levels[$a] ?? 'importante'));
+
+        return $sources[0];
+    }
+
+    /**
      * Notification de test avec les réglages donnés (même non enregistrés) et la criticité choisie.
      * Ignore les heures calmes (un test doit s'entendre).
      * @param PushSettings $settings

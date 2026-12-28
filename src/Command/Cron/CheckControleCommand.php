@@ -19,8 +19,8 @@ final class CheckControleCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         try {
-            if ($this->t->allDisabled() || !$this->t->status->isEnabled('cron_controle')) {
-                return Command::SUCCESS;
+            if ($this->t->allDisabled() || !$this->t->status->isEnabled('cron_controle') || $this->t->startup->active()) {
+                return Command::SUCCESS; // mise en route : tâches vérifiées par Mail\StartupReport
             }
             $to = new \DateTimeImmutable(date('Y-m-d H:i:59'));
             $from = new \DateTimeImmutable(date('Y-m-d H:i:00', strtotime('-1 minute')));

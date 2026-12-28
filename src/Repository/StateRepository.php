@@ -24,6 +24,10 @@ final class StateRepository
         $file = $this->dir . '/' . $path . '-' . $value;
 
         if (!is_file($file)) {
+            // cache vidé avant d'écrire en base : arrêté entre les deux (déploiement), l'état est réécrit au passage suivant
+            foreach (glob($this->dir . '/' . $path . '-*') ?: [] as $old) {
+                @unlink($old);
+            }
             $this->db->executeStatement(
                 'UPDATE `core_config_state` SET `value` = ?, `error` = ?, `message` = ?, `created_at` = now(), `mail_send` = 0, `exclude_check` = ? WHERE `path` = ?',
                 [$value, (int)$error, $message, (int)$excludeCheck, $path]
@@ -32,9 +36,6 @@ final class StateRepository
 
             if (!is_dir($this->dir)) {
                 mkdir($this->dir, 0775, true);
-            }
-            foreach (glob($this->dir . '/' . $path . '-*') ?: [] as $old) {
-                @unlink($old);
             }
             touch($file);
 
@@ -103,6 +104,16 @@ final class StateRepository
             static fn(array $r) => ['label' => (string)$r['label'], 'message' => (string)$r['message']],
             $this->db->fetchAllAssociative('SELECT `label`, `message` FROM `core_config_state` WHERE `error` = 1 AND `exclude_check` = 0 ORDER BY `id`')
         );
+    }
+
+    /**
+     * Erreurs actives suivies par les alertes, ligne complète.
+     * @return list<array<string, mixed>>
+     * @phpstan-impure
+     */
+    public function activeErrorStates(): array
+    {
+        return $this->db->fetchAllAssociative('SELECT * FROM `core_config_state` WHERE `error` = 1 AND `exclude_check` = 0 ORDER BY `id`');
     }
 
     /**

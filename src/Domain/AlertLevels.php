@@ -34,7 +34,7 @@ final class AlertLevels
         'cuve_osmose' => ['label' => "Cuve d'eau osmosée", 'default' => 'importante', 'help' => 'cuve à remplir'],
         'filtre_rouleau' => ['label' => 'Filtre à rouleau', 'default' => 'importante', 'help' => 'rouleau vide ou bloqué'],
         'controles' => ['label' => 'Contrôle des crons', 'default' => 'importante', 'help' => 'une tâche automatique ne tourne plus'],
-        'redemarrage' => ['label' => 'Redémarrage du Pi', 'default' => 'importante', 'help' => 'coupure de courant ou redémarrage du Raspberry, du service GPIO (prises remises au repos)'],
+        'redemarrage' => ['label' => 'Redémarrage du Pi', 'default' => 'importante', 'help' => 'une seule notification quand tout est de nouveau en route (ou la liste de ce qui ne marche pas)'],
         'evaporation' => ['label' => "Appoint d'eau osmosée", 'default' => 'importante', 'help' => 'appoint anormalement élevé (fuite ?) ou nul (osmolateur ou flotteur bloqué ?)'],
         'disque' => ['label' => 'Espace disque', 'default' => 'importante', 'help' => 'carte SD du Pi remplie à 85 % ou plus'],
         'bidons' => ['label' => 'Bidons Balling', 'default' => 'importante', 'help' => 'bidon des pompes doseuses bientôt vide (niveau estimé)'],

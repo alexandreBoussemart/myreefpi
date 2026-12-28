@@ -21,23 +21,35 @@ final class AlertMailer
         private readonly Notifier $notifier,
         private readonly Reminders $reminders,
         private readonly PushNotifier $push,
+        private readonly StartupReport $startup,
     ) {
     }
 
     /** Un mail par nouvel état (erreur en rouge, retour à la normale en vert). */
     public function sendNewStates(): void
     {
-        foreach ($this->states->pendingNotifications() as $state) {
+        $pending = $this->states->pendingNotifications();
+        $holding = $this->startup->holding($pending);
+        foreach ($pending as $state) {
+            if ($holding && !StartupReport::isDanger($state)) {
+                continue; // mise en route : résumé en une seule notification
+            }
             $color = $state['error'] ? "color: red; text-transform: uppercase" : 'color: green;';
             $this->notifier->trySend($state['message'], sprintf("<p style='%s'>%s</p>", $color, htmlspecialchars($state['message'])));
             $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium'), (string)$state['message'], !$state['error']);
             $this->states->markNotified((int)$state['id']);
+        }
+        if ($holding) {
+            $this->startup->finish();
         }
     }
 
     /** Relance les erreurs toujours actives après le délai "temps_rappel_mail" (ex. "-45 minutes"). */
     public function sendReminders(string $delay): void
     {
+        if ($this->startup->holding([])) {
+            return; // erreurs encore actives citées dans la notification de mise en route
+        }
         foreach ($this->states->errorsSince(new \DateTimeImmutable($delay)) as $state) {
             $message = str_replace('ERREUR', 'RAPPEL ERREUR', $state['message']);
             if ($state['path'] === Equipment::TEMPERATURE) {

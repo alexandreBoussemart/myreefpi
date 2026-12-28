@@ -44,7 +44,8 @@ final class DemarrageCommandTest extends CronTestCase
         self::assertStringContainsString('coupure de courant', $message);
         self::assertStringContainsString('Pompe de brassage 1', $message);
         self::assertFalse($this->on('brassage_1'), 'pause brassage réappliquée');
-        self::assertCount(1, $this->pushes);
+        self::assertSame([], $this->pushes, 'annoncé une fois tout en route (StartupReportTest)');
+        self::assertSame($message, $this->tools->startup->get()['message'] ?? null);
         self::assertNull($this->command->tick(), 'signalé une seule fois');
     }
 

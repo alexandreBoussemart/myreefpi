@@ -1,11 +1,11 @@
 {% set route = app.request.attributes.get('_route') %}
 {% set items = [
     {route: 'dashboard', icon: 'fa-home', label: 'Dashboard', short: 'Accueil'},
-    {route: 'configuration', icon: 'fa-wrench', label: 'Configuration', short: 'Config'},
     {route: 'analyse', icon: 'fa-line-chart', label: "Analyse d'eau", short: 'Analyse'},
-    {route: 'filtre_rouleau', icon: 'fa-film', label: 'Filtre à rouleau', short: 'Filtre'},
+    {route: 'filtre_rouleau', icon: 'fa-filtre-rouleau', label: 'Filtre à rouleau', short: 'Filtre'},
     {route: 'dosage', icon: 'fa-eyedropper', label: 'Pompes doseuses', short: 'Doseuses'},
     {route: 'nourrissage', icon: 'fa-cutlery', label: 'Nourrissage', short: 'Repas'},
+    {route: 'configuration', icon: 'fa-wrench', label: 'Configuration', short: 'Config'},
     {route: 'monitoring', icon: 'fa-server', label: 'Système', short: 'Système', routes: ['monitoring', 'logs', 'relais', 'capteurs', 'crons']},
     {route: 'cablage', icon: 'fa-plug', label: 'Câblage', short: 'Câblage'},
 ] %}

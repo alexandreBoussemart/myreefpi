@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24"><!-- filtre à rouleau vu de côté : rouleau propre, arrivée d'eau, rouleau usagé, bac en V percé -->
+<path fill-rule="evenodd" d="M6 .8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 0 0 6 .8zm0 3.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM22.6 2.2a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8zm0 2.4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>
+<path d="M12.7 1h3.8v8h-3.8z"/>
+<path fill="none" stroke="#000" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" d="M4 13.2 10.4 22.6h7.2L24 13.2"/>
+<path d="M9.6 12.4h1.9v1.9H9.6zM13.1 12.4H15v1.9h-1.9zM16.6 12.4h1.9v1.9h-1.9zM11.3 15.6h1.9v1.9h-1.9zM14.9 15.6h1.9v1.9h-1.9zM13.1 18.7H15v1.9h-1.9z"/>
+</svg>

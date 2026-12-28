@@ -105,7 +105,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous.
 - **Éclairage du refuge** en plage horaire.
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
-- **Redémarrage** du Pi (coupure de courant) ou du service GPIO : alerte, et les pauses en cours sont réappliquées.
+- **Redémarrage** du Pi (coupure de courant) ou du service GPIO : une seule notification quand tout est de nouveau en route, ou la liste de ce qui ne marche pas au bout de 5 minutes (une fuite, un débordement ou une eau trop chaude alertent tout de suite) ; les pauses en cours sont réappliquées.
 - **Espace disque** : alerte à partir de 85 % de la carte SD.
 - **Santé du Pi** (surveillée toutes les 2 s, sous-tension signalée 24 h) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
 - **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.

@@ -49,6 +49,11 @@ final class FakeGpioClient extends GpioClient
         $this->commands[] = $relay . ':' . ($on ? 'on' : 'off');
     }
 
+    public function ping(): bool
+    {
+        return !$this->down;
+    }
+
     public function started(): ?float
     {
         $this->failIfDown();
