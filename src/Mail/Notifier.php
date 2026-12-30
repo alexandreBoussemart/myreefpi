@@ -22,6 +22,7 @@ final class Notifier
 {
     private ?Mailer $mailer = null;
     private ?string $mailerDsn = null;
+    private bool $failed = false;
 
     public function __construct(
         private readonly AppConfig $config,
@@ -31,12 +32,13 @@ final class Notifier
     ) {
     }
 
-    public function send(string $subject, string $html, bool $force = false, ?string $attachment = null): void
+    /** @return bool true si le mail est parti (false : envoi désactivé, seulement enregistré) */
+    public function send(string $subject, string $html, bool $force = false, ?string $attachment = null): bool
     {
         if (!$force && !$this->status->isEnabled('mail')) {
             $this->logs->logMail($subject, $html);
 
-            return;
+            return false;
         }
 
         $settings = $this->settings();
@@ -47,16 +49,31 @@ final class Notifier
 
         $this->mailer($settings->dsn())->send($email);
         $this->logs->logMail($subject, $html);
+
+        return true;
     }
 
-    /** Envoie sans jamais lever d'exception (l'erreur est loguée). */
-    public function trySend(string $subject, string $html, bool $force = false): void
+    /**
+     * Envoie sans jamais lever d'exception (l'erreur est loguée, cf. failed()).
+     * @return bool true si le mail est parti
+     */
+    public function trySend(string $subject, string $html, bool $force = false): bool
     {
+        $this->failed = false;
         try {
-            $this->send($subject, $html, $force);
+            return $this->send($subject, $html, $force);
         } catch (\Throwable $e) {
+            $this->failed = true;
             $this->logs->log('Mail - ERREUR - ' . $e->getMessage());
+
+            return false;
         }
+    }
+
+    /** Le dernier trySend() a échoué (réseau, SMTP), par opposition à un envoi désactivé. @phpstan-impure */
+    public function failed(): bool
+    {
+        return $this->failed;
     }
 
     /**

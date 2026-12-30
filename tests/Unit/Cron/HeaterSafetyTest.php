@@ -76,6 +76,27 @@ final class HeaterSafetyTest extends CronTestCase
         self::assertSame('state_99', $this->state('chauffage')['value']);
     }
 
+    public function testHeaterCutBySafetyIsRestartedAfterGpioFailure(): void
+    {
+        $this->heater->apply(28.0);
+        $this->gpio->down = true;
+        $this->heater->apply(27.8);
+        self::assertSame(['state_4', 1], [$this->state('chauffage')['value'], $this->state('chauffage')['error']]);
+
+        $this->gpio->down = false;
+        $this->gpio->relays['chauffage'] = true; // service relancé : prise NC remise au repos
+        $this->heater->apply(26.8);
+        self::assertFalse($this->heating(), 'pas encore assez refroidie');
+        self::assertSame('state_1', $this->state('chauffage')['value']);
+
+        $this->gpio->down = true;
+        $this->heater->apply(26.7);
+        $this->gpio->down = false;
+        $this->heater->apply(26.4);
+        self::assertTrue($this->heating(), 'rallumé malgré l\'erreur passagère');
+        self::assertSame(['state_2', 0], [$this->state('chauffage')['value'], $this->state('chauffage')['error']]);
+    }
+
     public function testGpioFailureIsRecorded(): void
     {
         $this->gpio->down = true;

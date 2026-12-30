@@ -137,13 +137,22 @@ final class StateRepository
         );
     }
 
-    public function markNotified(int $id): void
+    /**
+     * État notifié, sauf s'il a changé pendant l'envoi (le nouveau reste à notifier). Pour une erreur, le délai de rappel part de
+     * l'envoi ; sinon la date est gardée : elle mesure la durée du remplissage de l'osmolateur (sécurité).
+     * @param array<string, mixed> $state ligne lue avant l'envoi
+     */
+    public function markNotified(array $state): void
     {
-        $this->db->executeStatement('UPDATE `core_config_state` SET `mail_send` = 1, `created_at` = now() WHERE `id` = ?', [$id]);
+        $this->db->executeStatement(
+            'UPDATE `core_config_state` SET `mail_send` = 1, `created_at` = CASE WHEN `error` = 1 THEN now() ELSE `created_at` END WHERE `id` = ? AND `value` = ?',
+            [(int)$state['id'], (string)$state['value']]
+        );
     }
 
+    /** Date de l'état ramenée à maintenant (heure de PHP, celle à laquelle elle est comparée). */
     public function touch(int $id): void
     {
-        $this->db->executeStatement('UPDATE `core_config_state` SET `created_at` = now() WHERE `id` = ?', [$id]);
+        $this->db->executeStatement('UPDATE `core_config_state` SET `created_at` = ? WHERE `id` = ?', [date('Y-m-d H:i:s'), $id]);
     }
 }

@@ -111,7 +111,8 @@ class DosingRepository
         });
     }
 
-    public function log(int $pumpId, string $kind, float $ml, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null): void
+    /** @return int numéro de la ligne */
+    public function log(int $pumpId, string $kind, float $ml, float $seconds, bool $ok, string $message = '', ?int $scheduleId = null): int
     {
         $this->db->insert('dosing_log', [
             'pump_id' => $pumpId,
@@ -123,6 +124,19 @@ class DosingRepository
             'ok' => (int)$ok,
             'message' => mb_substr($message, 0, 255),
         ]);
+
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Résultat d'une dose inscrite avant son démarrage. */
+    public function finishLog(int $id, float $seconds, bool $ok, string $message): void
+    {
+        $this->db->update('dosing_log', ['seconds' => round($seconds, 1), 'ok' => (int)$ok, 'message' => mb_substr($message, 0, 255)], ['id' => $id]);
+    }
+
+    public function deleteLog(int $id): void
+    {
+        $this->db->delete('dosing_log', ['id' => $id]);
     }
 
     /** Volume versé dans le bac par une pompe depuis le début de la journée de $day. */

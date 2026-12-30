@@ -39,6 +39,36 @@ final class Relay
         }
     }
 
+    /**
+     * Coupe ceux de $relays qui sont allumés : tous, ou aucun (erreur en route : ceux déjà coupés sont rallumés).
+     * @param list<string> $relays
+     * @return list<string> relais coupés
+     * @throws GpioException service GPIO injoignable
+     */
+    public function cutRunning(array $relays): array
+    {
+        $states = $this->gpio->relays();
+        $running = array_values(array_filter($relays, static fn(string $r) => !empty($states[$r])));
+        $cut = [];
+        try {
+            foreach ($running as $relay) {
+                $cut[] = $relay;
+                $this->off($relay);
+            }
+        } catch (GpioException $e) {
+            foreach ($cut as $relay) {
+                try {
+                    $this->on($relay);
+                } catch (GpioException) {
+                    // service injoignable : il remet les prises au repos (allumées) à son redémarrage
+                }
+            }
+            throw $e;
+        }
+
+        return $running;
+    }
+
     /** @throws GpioException */
     public function switch(string $relay, string $action): void
     {

@@ -13,6 +13,9 @@ use App\Service\Reminders;
 /** Mails liés aux changements d'état des équipements (cron app:cron:mail). */
 final class AlertMailer
 {
+    /** @var array<int, string> états non envoyés (ni mail ni iPhone) pendant ce lancement du cron : id => valeur, réessayés au suivant */
+    private array $undelivered = [];
+
     public function __construct(
         private readonly StateRepository $states,
         private readonly StatusRepository $status,
@@ -25,7 +28,10 @@ final class AlertMailer
     ) {
     }
 
-    /** Un mail par nouvel état (erreur en rouge, retour à la normale en vert). */
+    /**
+     * Un mail par nouvel état (erreur en rouge, retour à la normale en vert). Rien n'est parti (réseau coupé) : l'état reste à
+     * notifier, nouvel essai au prochain lancement du cron (chaque minute).
+     */
     public function sendNewStates(): void
     {
         $pending = $this->states->pendingNotifications();
@@ -34,10 +40,17 @@ final class AlertMailer
             if ($holding && !StartupReport::isDanger($state)) {
                 continue; // mise en route : résumé en une seule notification
             }
+            if (($this->undelivered[(int)$state['id']] ?? null) === (string)$state['value']) {
+                continue;
+            }
             $color = $state['error'] ? "color: red; text-transform: uppercase" : 'color: green;';
-            $this->notifier->trySend($state['message'], sprintf("<p style='%s'>%s</p>", $color, htmlspecialchars($state['message'])));
-            $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium'), (string)$state['message'], !$state['error']);
-            $this->states->markNotified((int)$state['id']);
+            $mailed = $this->notifier->trySend($state['message'], sprintf("<p style='%s'>%s</p>", $color, htmlspecialchars($state['message'])));
+            $pushed = $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium'), (string)$state['message'], !$state['error']);
+            if (!$mailed && !$pushed && ($this->notifier->failed() || $this->push->failed())) {
+                $this->undelivered[(int)$state['id']] = (string)$state['value'];
+                continue;
+            }
+            $this->states->markNotified($state);
         }
         if ($holding) {
             $this->startup->finish();

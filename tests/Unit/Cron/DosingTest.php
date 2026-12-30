@@ -149,6 +149,56 @@ final class DosingTest extends CronTestCase
         self::assertSame('state_2', $this->state('dosage')['value'], 'erreur GPIO levée au passage suivant');
     }
 
+    public function testInterruptedDoseIsNeverStartedAgain(): void
+    {
+        $this->dosing->calibrate(1, 10, 10); // 1 ml/s
+        $this->repo->fill(1, 1000);
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 10.0, 'days' => '1234567', 'enabled' => true]]);
+        $command = new DosageCommand($this->tools, $this->dosing, $this->repo);
+        $this->gpio->onSet = function (FakeGpioClient $gpio): void {
+            $gpio->down = array_sum($this->slept) >= 9; // panne après 9 s sur 10
+        };
+        $command->tick($this->at('08:00'));
+        self::assertSame(['state_1', 1], [$this->state('dosage')['value'], $this->state('dosage')['error']]);
+        self::assertStringContainsString('environ 9 ml versés sur 10', $this->state('dosage')['message']);
+        self::assertSame(991.0, $this->repo->find(1)['remaining_ml'] ?? null, 'bidon : 9 ml tirés');
+
+        $this->gpio->onSet = null;
+        $this->gpio->down = false;
+        $command->tick($this->at('08:01'));
+        self::assertEqualsWithDelta(9.0, array_sum($this->slept), 0.01, 'pas de deuxième dose');
+        self::assertSame('state_1', $this->state('dosage')['value'], 'toujours signalée');
+    }
+
+    public function testDoseIsRecordedBeforeThePumpStarts(): void
+    {
+        $this->dosing->calibrate(1, 10, 10);
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 5.0, 'days' => '1234567', 'enabled' => true]]);
+        $handled = null;
+        $this->gpio->onSet = function () use (&$handled): void {
+            $handled ??= $this->dosing->due($this->at('08:01')) === []; // planificateur arrêté net à cet instant : pas de reprise
+        };
+        $this->dosing->dose(1, 5, 'auto', $this->repo->schedules(1)[0]['id']);
+        self::assertTrue($handled);
+        self::assertEqualsWithDelta(5.0, $this->repo->dosedOn(1, new \DateTimeImmutable()), 0.01);
+    }
+
+    public function testDoseThatNeverStartedIsCaughtUp(): void
+    {
+        $this->dosing->calibrate(1, 10, 10);
+        $this->repo->replaceSchedules(1, [['time' => '08:00', 'ml' => 2.0, 'days' => '1234567', 'enabled' => true]]);
+        $command = new DosageCommand($this->tools, $this->dosing, $this->repo);
+        $this->gpio->down = true;
+        try {
+            $command->tick($this->at('08:00'));
+            self::fail('erreur GPIO attendue');
+        } catch (\App\Gpio\GpioException) {
+        }
+        $this->gpio->down = false;
+        $command->tick($this->at('08:01'));
+        self::assertEqualsWithDelta(2.0, $this->repo->dosedOn(1, new \DateTimeImmutable()), 0.01);
+    }
+
     public function testScheduleFilters(): void
     {
         $this->dosing->calibrate(1, 10, 10);

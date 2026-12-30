@@ -19,6 +19,7 @@ class PushNotifier
 
     /** @var \Closure(string, array<string, string>, string): array{0: int, 1: string} */
     private readonly \Closure $transport;
+    private bool $failed = false;
 
     /** @param (\Closure(string, array<string, string>, string): array{0: int, 1: string})|null $transport */
     public function __construct(
@@ -35,6 +36,7 @@ class PushNotifier
      */
     public function notify(string $source, string $title, string $message, bool $recovery = false): bool
     {
+        $this->failed = false;
         $settings = $this->config->settings();
         if (!$settings['enabled'] || $settings['topic'] === '') {
             return false;
@@ -48,10 +50,17 @@ class PushNotifier
 
             return true;
         } catch (\Throwable $e) {
+            $this->failed = true;
             $this->logs->log('Notification iPhone - ERREUR - ' . $e->getMessage());
 
             return false;
         }
+    }
+
+    /** Le dernier notify() a échoué (réseau, ntfy), par opposition à une notification désactivée ou sous le seuil. @phpstan-impure */
+    public function failed(): bool
+    {
+        return $this->failed;
     }
 
     /**

@@ -64,11 +64,7 @@ class Feeding
             return false;
         }
         $pause = $this->repository->pause();
-        $states = $this->relay->states() ?? [];
-        $toStop = array_values(array_filter(self::PAUSED_RELAYS, fn(string $r) => !empty($states[$r])));
-        foreach ($toStop as $relay) {
-            $this->relay->off($relay);
-        }
+        $toStop = $this->relay->cutRunning(self::PAUSED_RELAYS);
         $relays = array_values(array_unique([...$pause['relays'], ...$toStop]));
         $this->repository->setPause(\DateTimeImmutable::createFromInterface($now)->modify("+$minutes minutes")->format('Y-m-d H:i:s'), $relays);
 
@@ -115,14 +111,14 @@ class Feeding
         if ($portions < 1 || $portions > self::MAX_PORTIONS || $seconds > self::MAX_SECONDS) {
             throw new \InvalidArgumentException(sprintf('De 1 à %d portions, %d s de marche au maximum.', self::MAX_PORTIONS, self::MAX_SECONDS));
         }
-        // mode nourrissage : brassage coupé, puis quelques secondes pour que l'eau se calme avant de distribuer
-        if ($kind !== 'test' && $this->pauseCirculation(new \DateTimeImmutable())) {
-            $calm = min(self::MAX_CALM_SECONDS, max(0, $this->repository->calmSeconds()));
-            if ($calm > 0) {
-                ($this->wait)((float)$calm);
-            }
-        }
         try {
+            // mode nourrissage : brassage coupé, puis quelques secondes pour que l'eau se calme avant de distribuer
+            if ($kind !== 'test' && $this->pauseCirculation(new \DateTimeImmutable())) {
+                $calm = min(self::MAX_CALM_SECONDS, max(0, $this->repository->calmSeconds()));
+                if ($calm > 0) {
+                    ($this->wait)((float)$calm);
+                }
+            }
             $this->timed->run(self::FEEDERS[$feeder]['relay'], $seconds);
         } catch (\Throwable $e) {
             $this->repository->log($kind, $portions, 0, false, 'Erreur : ' . $e->getMessage(), $scheduleId, $feeder);

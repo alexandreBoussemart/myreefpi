@@ -99,6 +99,31 @@ final class OsmolateurCommandTest extends CronTestCase
         self::assertFalse($this->pump());
     }
 
+    /** Pi sans horloge sauvegardée : redémarré avec une heure en retard, la durée max. doit quand même couper la pompe. */
+    public function testMaxDurationStillAppliesWhenClockWentBack(): void
+    {
+        $this->gpio->inputs['osmolateur_niveau_ok'] = 0;
+        $this->setState('osmolateur', 'state_3', -3600);
+        $this->command->tick(1, 0);
+        self::assertTrue($this->pump());
+        usleep(2_100_000);
+        $this->command->tick(1, 0);
+        self::assertSame('state_8', $this->state('osmolateur')['value']);
+        self::assertFalse($this->pump());
+    }
+
+    /** L'envoi des alertes ne remet pas à zéro la durée du remplissage. */
+    public function testNotificationDoesNotRestartTheMaxDuration(): void
+    {
+        $this->gpio->inputs['osmolateur_niveau_ok'] = 0;
+        $this->setState('osmolateur', 'state_3', 30);
+        $state = $this->tools->states->find('osmolateur');
+        self::assertNotNull($state);
+        $this->tools->states->markNotified($state);
+        $this->command->tick(25, 0);
+        self::assertSame('state_8', $this->state('osmolateur')['value']);
+    }
+
     /** La cuve d'eau osmosée vide ne bloque pas l'osmolateur : seule la durée max. de remplissage le met en erreur. */
     public function testEmptyReservoirDoesNotBlockOsmolateur(): void
     {

@@ -94,8 +94,10 @@ final class StartupReport
             $this->states->set($controle, 'state_1', false, "Cron contrôle {$controle} - OK");
         }
         $errors = $this->states->activeErrorStates();
-        foreach ([...$this->states->pendingNotifications(), ...$errors] as $state) {
-            $this->states->markNotified((int)$state['id']); // cités ci-dessous ou revenus à la normale
+        foreach ($this->states->pendingNotifications() as $state) {
+            if (!$state['error']) {
+                $this->states->markNotified($state); // revenus à la normale
+            }
         }
 
         $ready = $waiting === [] && $failures === [] && !$gpioDown;
@@ -118,9 +120,14 @@ final class StartupReport
         $message = ($restart ?? 'Services redémarrés.') . ($ready ? ' Tout est en route.' : ' Tout ne fonctionne pas.')
             . ($alerts !== [] ? ' ' . ($ready ? 'Alertes en cours' : 'À vérifier') . ' : ' . implode(' ; ', $alerts) . '.' : '');
         $this->logs->log($title . ' - ' . $message);
-        $this->notifier->trySend($title, '<p>' . htmlspecialchars($message) . '</p>');
+        $mailed = $this->notifier->trySend($title, '<p>' . htmlspecialchars($message) . '</p>');
         $sources = array_map(fn(array $s) => AlertLevels::sourceForPath((string)$s['path']), $errors);
-        $this->push->notify($this->push->mostCritical(['redemarrage', ...$sources, ...($gpioDown ? ['osmolateur'] : [])]), $title, $message, $ready && $alerts === []);
+        $pushed = $this->push->notify($this->push->mostCritical(['redemarrage', ...$sources, ...($gpioDown ? ['osmolateur'] : [])]), $title, $message, $ready && $alerts === []);
+        if ($mailed || $pushed || !($this->notifier->failed() || $this->push->failed())) {
+            foreach ($errors as $state) {
+                $this->states->markNotified($state); // cités dans le message (rien n'est parti : ils restent à notifier)
+            }
+        }
 
         return $message;
     }

@@ -176,7 +176,14 @@ final class OsmolateurCommand extends Command
         if ($state === null || $state['value'] !== 'state_3') {
             return true;
         }
-        if (new \DateTimeImmutable($state['created_at']) > new \DateTimeImmutable("-{$maxPumpSeconds} seconds")) {
+        $since = new \DateTimeImmutable($state['created_at']);
+        if ($since > new \DateTimeImmutable()) {
+            // horloge revenue en arrière (Pi sans pile, redémarré) : la durée max. ne serait jamais atteinte, on compte à partir de maintenant
+            $this->t->states->touch((int)$state['id']);
+
+            return false;
+        }
+        if ($since > new \DateTimeImmutable("-{$maxPumpSeconds} seconds")) {
             return false;
         }
         $this->t->states->set(E::OSMOLATEUR, 'state_8', true, "Osmolateur - ERREUR - pompe allumée plus de {$maxPumpSeconds} secondes");

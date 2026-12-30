@@ -93,6 +93,35 @@ final class PausesTest extends CronTestCase
         self::assertTrue($this->on('brassage_2'));
     }
 
+    public function testPauseIsRefusedWhenGpioIsDown(): void
+    {
+        $this->gpio->down = true;
+        foreach (['brassage', 'remontee'] as $type) {
+            try {
+                $this->pauses->pause($type, new \DateTimeImmutable());
+                self::fail('pause acceptée alors que les pompes tournent');
+            } catch (\App\Gpio\GpioException) {
+            }
+            self::assertFalse($this->tools->timers->has($type));
+        }
+    }
+
+    public function testPumpsAlreadyCutAreRestartedWhenThePauseFails(): void
+    {
+        $this->gpio->onSet = static function (FakeGpioClient $gpio, string $relay, bool $on): void {
+            if ($relay === 'brassage_2' && !$on) {
+                throw new \App\Gpio\GpioException('délai dépassé');
+            }
+        };
+        try {
+            $this->pauses->pause('brassage', new \DateTimeImmutable());
+            self::fail('erreur GPIO attendue');
+        } catch (\App\Gpio\GpioException) {
+        }
+        self::assertTrue($this->on('brassage_1'), 'aucune pause : la pompe ne doit pas rester coupée');
+        self::assertFalse($this->tools->timers->has('brassage'));
+    }
+
     public function testGpioDownKeepsPauseForRetry(): void
     {
         $this->pauses->pause('brassage', new \DateTimeImmutable('-30 minutes'));

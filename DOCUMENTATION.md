@@ -13,7 +13,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 ### Accueil (tableau de bord)
 - **To Do list** (titre, bordure et liseré du haut en rouge) : tâches signalées par les capteurs (cuve d'eau osmosée vide, fuite, refuge sur le point de déborder, filtre à rouleau bloqué, bidon Balling ou rouleau de papier bientôt vide, alimentation trop faible ou surchauffe du Pi, carte SD presque pleine) et entretiens en retard (analyses, changement d'eau, nettoyages).
 - **Actions rapides** : interrupteur « Activer l'osmolateur » et boutons de pause minutée, chacun avec sa croix ✕ pour reprendre tout de suite.
-  - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin.
+  - **Pause écumeur**, **Pause osmolateur**, **Pause brassage**, **Pause pompe de remontée** : seules les pompes qui tournaient sont coupées, et seules elles sont rallumées à la fin. Pause refusée, avec un message, si les prises ne répondent pas.
   - **Pause filtre à rouleau** : le papier n'avance plus pendant la pause ; à la reprise, le niveau haut doit de nouveau durer le délai réglé avant une avance.
   - **Changement d'eau** : met les cinq en pause d'un coup ; au survol, une bulle liste ce qu'il met en pause et pour combien de minutes (durées réglées dans Configuration › Réglages).
   - Durées réglables, 25 min par défaut.
@@ -85,7 +85,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
   - Le bouton « Répartir » prépare **4 doses par jour**, décalées de **30 min** entre les solutions.
 - **Niveau des bidons** (sur chaque pompe) : capacité + bouton « Bidon rempli » ; chaque dose (et amorçage, calibrage, vérification) est déduite. Jauge, jours restants d'après le volume programmé, alerte quand il reste 5 jours ou 10 %.
 - **Câblage** et **historique** (volumes versés par jour, dernières opérations).
-- Sécurités : une pompe à la fois, 100 ml et 600 s max. par dose, créneau manqué rattrapé dans les 5 min seulement, watchdog de 3 s.
+- Sécurités : une pompe à la fois, 100 ml et 600 s max. par dose, créneau manqué rattrapé dans les 5 min seulement, watchdog de 3 s. Une dose interrompue n'est jamais recommencée : alerte avec le volume estimé.
 
 ### Nourrissage
 - **Deux nourrisseurs** à moteur 12 V, présentés côte à côte avec la même interface : **poissons** (granulés, relais 14, liseré bleu) et **coraux** (nourriture en poudre, relais 15, liseré rouge corail). Pour chacun : créneaux du jour, « Nourrir maintenant », durée d'une portion (1 s par défaut pour les coraux), test d'une portion, créneaux (heure, portions, jours). En haut : créneaux du jour des deux, bouton « Désactiver aujourd'hui » et réglages du mode nourrissage, communs. Câblage : un schéma par nourrisseur ; historique avec la colonne « Nourrisseur ». Un seul interrupteur « Nourrissage automatique » pour les deux. Nourrisseur à imprimer fourni (`impression-3d/feeder/`, version coraux dans `stl/coraux/`) : disque doseur à 12 alvéoles et moteur N20 12 V 10 tr/min, **0,5 s = 1 alvéole** (≈ 0,06 ou 0,12 ml selon le disque).
@@ -97,7 +97,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Test relais** (prises et relais 12 V à bascule ; **chauffage et écumeur** : ici le bouton agit directement sur le relais et suspend l'automatisme 5 minutes après le dernier appui, puis la prise revient comme avant, bouton « Reprendre l'automatisme maintenant » ; puis encart **« Module 8 relais du boîtier »** : K1 à K8 avec l'appareil, IN / GPIO / broche du Pi, connecteur de sortie, état en direct et bouton **« Tester 1 s »** qui colle le relais une seconde puis le coupe, pour vérifier le câblage ; refusé si l'appareil est déjà en marche), **Capteurs** (contact lu en direct, état, sens réglable de chaque capteur), **Liste crons** (expression modifiable, activation, dernière exécution, bouton Run).
 
 ### Câblage et schéma
-- **Câblage** : GPIO (connecteur du Pi), prises (2 rallonges), modules relais, bus I²C réservé aux futures sondes pH / ORP / salinité (sans connecteur en façade).
+- **Câblage** : GPIO (connecteur du Pi), prises (2 rallonges), connecteurs du boîtier, bus I²C réservé aux futures sondes pH / ORP / salinité (sans connecteur en façade).
 - **Câblage › Connecteurs** : les 16 connecteurs aviation GX-12 en façade du boîtier, **numérotés de 1 à 16** comme sur la façade imprimée (numéro à reporter sur chaque câble) (rallonges 1 et 2, pompe osmolateur, éclairage refuge, filtre à rouleau, pompes doseuses, nourrisseur des poissons, détecteur de fuite, capteurs osmolateur, réserve d'eau osmosée, bailling, écumeur, trop-plein du refuge, sondes de température eau et air, nourrisseur des coraux (n° 11, ex-sondes pH / ORP / salinité)) : dessin de la face avec la couleur de chaque broche, tableau broche par broche (côté boîtier : broche du Pi / relais / alimentation ; côté appareil : fil).
 
 ### Automatismes et sécurités
@@ -107,7 +107,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Bailling** : surveillance des 3 réservoirs.
 - **Détecteur de fuite** : alerte critique.
 - **Trop-plein du refuge** : flotteur anti-débordement (GPIO 0, broche 27, masse broche 9). S'il se déclenche, la pompe du refuge (prise n° 4) est coupée tout de suite, et recoupée tant que le niveau reste haut, même si on la rallume ; alerte critique (mail, iPhone) et tâche dans la To Do list. Elle n'est **pas rallumée automatiquement** (l'écoulement est sans doute bouché) : une fois le niveau redescendu, la tuile reste en erreur « pompe toujours coupée » jusqu'à ce qu'on rallume la prise n° 4 depuis l'accueil. Surveillance activable (Configuration › Interrupteurs), sens du flotteur réglable (page Capteurs). Sur le Pi : `force_eeprom_read=0` dans `/boot/firmware/config.txt` (GPIO 0 sert normalement à lire l'EEPROM d'une carte HAT).
-- **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous.
+- **Sécurité chauffage** : relais coupé au-dessus de la température max., rallumé 0,5 °C en dessous (même si le service GPIO a eu une panne entre-temps).
 - **Éclairage du refuge** en plage horaire.
 - **Suivi de l'évaporation** : durée de chaque remplissage de l'osmolateur. Alerte chaque matin si l'appoint de la veille est anormal (plus du double de l'habitude : fuite ? ; nul : osmolateur bloqué ?).
 - **Redémarrage** du Pi (coupure de courant) ou du service GPIO : une seule notification quand tout est de nouveau en route, ou la liste de ce qui ne marche pas au bout de 5 minutes (une fuite, un débordement ou une eau trop chaude alertent tout de suite) ; les pauses en cours sont réappliquées.
@@ -115,7 +115,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Santé du Pi** (surveillée toutes les 2 s, sous-tension signalée 24 h) : alerte en cas de sous-tension (alimentation trop faible, cause de plantages et de cartes SD abîmées) ou de surchauffe (bridage, CPU à 80 °C).
 - **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.
 - **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** chaque nuit à minuit : zip de la base + fichiers de configuration (`config.json`, `pi.env` du Pi, `gpio.json`, dans `config/` du zip), envoyé par mail (30 jours conservés dans `var/backup`). ⚠ Le mail contient donc les mots de passe de l'appli : boîte mail à protéger.
-- **Mails** : alertes, relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
+- **Mails** : alertes (réessayées chaque minute si le réseau est coupé), relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
 
 ### Accès
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.

@@ -36,11 +36,7 @@ final class Pauses
         $until = $this->until($type, $now);
         $relays = null;
         if (isset(E::PAUSE_RELAYS[$type])) {
-            $states = $this->relay->states() ?? [];
-            $toStop = array_values(array_filter(E::PAUSE_RELAYS[$type], fn(string $r) => !empty($states[$r])));
-            foreach ($toStop as $relay) {
-                $this->relay->off($relay);
-            }
+            $toStop = $this->relay->cutRunning(E::PAUSE_RELAYS[$type]);
             // déjà coupées par le mode nourrissage : c'est cette pause qui les rallumera
             $fromFeeding = array_intersect($this->feeding->pause()['relays'], E::PAUSE_RELAYS[$type]);
             $relays = array_values(array_unique([...$this->timers->relays($type), ...$toStop, ...$fromFeeding]));

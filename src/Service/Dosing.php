@@ -46,7 +46,8 @@ class Dosing
     }
 
     /**
-     * Verse $ml dans le bac (créneau ou dose manuelle) ; refus journalisé.
+     * Verse $ml dans le bac (créneau ou dose manuelle) ; refus journalisé. La dose est inscrite dans l'historique avant de
+     * démarrer : interrompue (erreur GPIO, planificateur arrêté), elle n'est jamais recommencée. Pompe jamais partie : ligne retirée.
      * @throws DosingException|\App\Gpio\GpioException
      * @return float durée de marche (s)
      */
@@ -66,9 +67,25 @@ class Dosing
             throw $e;
         }
 
-        $this->locked(fn() => $this->timed->run($pump['relay'], $seconds));
-        $this->repository->draw($pumpId, $ml);
-        $this->repository->log($pumpId, $kind, $ml, $seconds, true, sprintf('%s : %s ml en %s s', $pump['name'], self::ml($ml), self::ml($seconds)), $scheduleId);
+        $this->locked(function () use ($pump, $pumpId, $ml, $seconds, $kind, $scheduleId) {
+            $id = $this->repository->log($pumpId, $kind, $ml, 0, false, sprintf('%s : dose de %s ml interrompue', $pump['name'], self::ml($ml)), $scheduleId);
+            try {
+                $this->timed->run($pump['relay'], $seconds);
+            } catch (\Throwable $e) {
+                $ran = $this->timed->elapsed();
+                if ($ran <= 0) {
+                    $this->repository->deleteLog($id); // rien de versé : créneau encore rattrapable
+                    throw $e;
+                }
+                $poured = $ml * $ran / $seconds;
+                $message = sprintf('%s : dose interrompue, environ %s ml versés sur %s (%s)', $pump['name'], self::ml($poured), self::ml($ml), $e->getMessage());
+                $this->repository->finishLog($id, $ran, false, $message);
+                $this->repository->draw($pumpId, $poured);
+                throw new DosingException($message, 0, $e); // signalée comme une dose refusée : l'alerte reste jusqu'à la prochaine dose réussie
+            }
+            $this->repository->finishLog($id, $seconds, true, sprintf('%s : %s ml en %s s', $pump['name'], self::ml($ml), self::ml($seconds)));
+            $this->repository->draw($pumpId, $ml);
+        });
 
         return $seconds;
     }
