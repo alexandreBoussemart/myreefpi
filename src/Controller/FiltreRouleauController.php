@@ -13,13 +13,12 @@ use App\Repository\StateRepository;
 use App\Repository\StatusRepository;
 use App\Service\FilterRoller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Page Filtre à rouleau : état, réglages, schéma de branchement et historique des avances. */
+/** Page Filtre à rouleau : état, réglages et historique des avances. */
 #[Route('/filtre-rouleau')]
 final class FiltreRouleauController extends AbstractController
 {
@@ -33,9 +32,7 @@ final class FiltreRouleauController extends AbstractController
         StatusRepository $status,
         SensorConfigRepository $sensorConfig,
         \App\Service\Reserves $reserves,
-        #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
-        $config = json_decode((string)file_get_contents($projectDir . '/config/gpio.json'), true, flags: JSON_THROW_ON_ERROR);
         $inverted = !empty($sensorConfig->inversions()[self::SENSOR]);
         $sensor = Levels::SENSORS[self::SENSOR];
         try {
@@ -46,7 +43,6 @@ final class FiltreRouleauController extends AbstractController
         }
         $alertRaw = $inverted ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
         [$min, $max] = ConfigRepository::BOUNDS[FilterRoller::DURATION];
-        $motorRelay = $config['relays'][FilterRoller::MOTOR];
 
         return $this->render('filtre_rouleau/index.html.twig', [
             'state' => $states->find(E::FILTRE_ROULEAU),
@@ -72,11 +68,7 @@ final class FiltreRouleauController extends AbstractController
             'calib_max' => FilterRoller::MAX_CALIBRATION_SECONDS,
             'manual_max' => FilterRoller::MAX_MANUAL_SECONDS,
             'roll_limits' => ['low_days' => \App\Service\Reserves::ROLL_LOW_DAYS, 'low_percent' => \App\Service\Reserves::LOW_PERCENT],
-            'wiring' => [
-                'watchdog' => $motorRelay['watchdog'] ?? null,
-            ],
             'max_advances' => \App\Command\Cron\FiltreRouleauCommand::MAX_ADVANCES,
-            'settle_seconds' => \App\Command\Cron\FiltreRouleauCommand::SETTLE_SECONDS,
         ]);
     }
 

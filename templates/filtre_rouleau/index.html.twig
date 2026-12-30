@@ -97,40 +97,25 @@
                         </div>
                     </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6 col-sm-12 col-xs-12">
-            <div class="x_panel config-section">
-                <div class="x_title"><h2><i class="fa fa-sliders"></i> Réglages</h2><div class="clearfix"></div></div>
-                <div class="x_content2">
-                    <form method="post" action="{{ path('filtre_rouleau_save') }}" class="form-horizontal form-label-left" data-unsaved>
+                    <form method="post" action="{{ path('filtre_rouleau_save') }}" class="roller-settings" data-unsaved>
                         {{ include('_partials/csrf.html.twig') }}
-                        <div class="form-group">
-                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-auto">Avance automatique du papier</label>
-                            <div class="col-md-6 col-sm-6 col-xs-6">
+                        <h3><i class="fa fa-sliders"></i> Réglages</h3>
+                        <div class="roller-settings-grid">
+                            <div>
+                                <label for="roller-auto">Avance automatique du papier</label>
                                 <input id="roller-auto" name="auto" type="checkbox" class="js-switch" {{ enabled ? 'checked' }}/>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-duree">Durée d'avance (secondes)</label>
-                            <div class="col-md-6 col-sm-6 col-xs-6">
+                            <div>
+                                <label for="roller-duree">Durée d'avance (secondes)</label>
                                 <input id="roller-duree" name="duree" class="form-control" type="number" required min="{{ bounds[0] }}" max="{{ bounds[1] }}" step="0.1" inputmode="decimal" value="{{ duration }}">
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-6 col-sm-6 col-xs-6" for="roller-delai">Délai niveau haut avant avance (secondes)</label>
-                            <div class="col-md-6 col-sm-6 col-xs-6">
+                            <div>
+                                <label for="roller-delai">Délai niveau haut avant avance (secondes)</label>
                                 <input id="roller-delai" name="delai" class="form-control" type="number" required min="{{ delay_bounds[0] }}" max="{{ delay_bounds[1] }}" step="1" inputmode="numeric" value="{{ delay }}">
                                 <p class="help-block">Le niveau doit rester haut sans interruption pendant ce délai (pas d'avance sur une vague).</p>
                             </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="control-label col-md-6 col-sm-6 col-xs-12" for="roller-sens">Sens du flotteur</label>
-                            <div class="col-md-6 col-sm-6 col-xs-12">
+                            <div>
+                                <label for="roller-sens">Sens du flotteur</label>
                                 <select id="roller-sens" name="sens" class="form-control">
                                     <option value="normal"{{ not inverted ? ' selected' }}>{{ sens.normal }}</option>
                                     <option value="inverse"{{ inverted ? ' selected' }}>{{ sens.inverse }}</option>
@@ -142,23 +127,6 @@
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Enregistrer</button>
                         </div>
                     </form>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-sm-12 col-xs-12">
-            <div class="x_panel">
-                <div class="x_title"><h2><i class="fa fa-cogs"></i> Fonctionnement</h2><div class="clearfix"></div></div>
-                <div class="x_content2">
-                    <ol class="roller-steps">
-                        <li><strong>Le papier s'encrasse</strong> : l'eau passe moins bien et son niveau monte dans le filtre jusqu'au flotteur.</li>
-                        <li><strong>Confirmation</strong> : le niveau doit rester haut <strong>{{ delay }} s</strong> sans interruption (une vague ou un remous ne déclenche rien).</li>
-                        <li><strong>Avance</strong> : le moteur tourne <strong>{{ duration_txt }} s</strong> et déroule du papier propre (lecture du flotteur toutes les 5 s).</li>
-                        <li><strong>Attente</strong> : {{ settle_seconds }} s pour laisser le niveau redescendre avant de relire le flotteur.</li>
-                        <li><strong>Sécurité</strong> : après {{ max_advances }} avances sans retour au niveau normal, le filtre passe en <strong>erreur</strong>
-                            (rouleau vide ou bloqué) : alerte mail et iPhone, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.</li>
-                        <li><strong>Moteur</strong> : coupé par le service GPIO s'il n'est plus confirmé pendant {{ wiring.watchdog }} s (appli plantée), et coupé si le Pi est éteint (borne NO).</li>
-                    </ol>
                 </div>
             </div>
         </div>

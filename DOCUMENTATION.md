@@ -61,12 +61,17 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - Cibles : Ca 400-450 (idéal 420), **KH 8-10 (cible 9)**, Mg 1150-1400.
 
 ### Filtre à rouleau
-- Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
-- Bouton « Avancer maintenant », réglages, historique (branchement : page Câblage).
+- **Fonctionnement** :
+  1. **Le papier s'encrasse** : l'eau passe moins bien et son niveau monte dans le filtre jusqu'au flotteur.
+  2. **Confirmation** : le niveau doit rester haut **20 s** d'affilée (réglable), une vague ou un remous ne déclenche rien.
+  3. **Avance** : le moteur tourne **5 s** (durée par défaut, réglable) et déroule du papier propre. Le flotteur est lu toutes les 5 s.
+  4. **Attente** : 30 s pour laisser le niveau redescendre avant de relire le flotteur.
+  5. **Sécurité** : après 3 avances sans retour au niveau normal, le filtre passe en erreur (rouleau vide ou bloqué) : alerte mail et iPhone, tâche dans la To Do list, et plus d'avance jusqu'au retour du niveau normal.
+  6. **Moteur** : coupé par le service GPIO s'il n'est plus confirmé pendant 3 s (appli plantée), et coupé si le Pi est éteint (borne NO).
+- État, bouton « Avancer maintenant », rouleau et réglages dans un seul bloc, historique en dessous (branchement : page Câblage).
 - **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
 - **Marche manuelle** : boutons Start / Stop (2 min max., moteur coupé tout seul si la page se ferme).
 - **Calibrer une avance** : Start fait tourner le moteur (chrono au dixième de seconde), Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
-- **Modèle 3D** interactif du filtre replié en V (bac en V, rouleaux de papier propre et usagé, moteur, fixation sur la vitre, tuyaux d'arrivée), avec les boutons de marche manuelle en dessous.
 
 ### Pompes doseuses (3 moteurs 12 V, couleurs des produits Balling Zoanthus)
 - **Programmation** : créneaux libres (heure, ml, jours), assistant « Répartir », dose manuelle (ml + Run), dosage automatique activable.
