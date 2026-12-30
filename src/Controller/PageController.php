@@ -82,7 +82,7 @@ final class PageController extends AbstractController
         return $this->redirectToRoute('cablage', [], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (2 rallonges de 5 prises) et « Câblage relais » (modules 1 relais), « Connecteurs » (GX-12 du boîtier). */
+    /** Câblage : onglets « Câblage GPIO » (connecteur du Pi), « Câblage prises » (2 rallonges de 5 prises) et « Connecteurs » (GX-12 du boîtier). */
     #[Route('/cablage', name: 'cablage', methods: ['GET'])]
     public function cablage(#[Autowire('%kernel.project_dir%')] string $projectDir): Response
     {
@@ -90,8 +90,6 @@ final class PageController extends AbstractController
         $connectors = Connectors::all($config);
 
         return $this->render('cablage/index.html.twig', [
-            'sockets' => GpioWiring::sockets($config['relays']),
-            'dc12v' => GpioWiring::sockets($config['relays'], true),
             'strips' => GpioWiring::strips($config['relays']),
             'rows' => GpioWiring::rows(),
             'type_labels' => GpioWiring::TYPE_LABELS,

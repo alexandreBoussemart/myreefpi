@@ -65,7 +65,7 @@ The paper advances when the water level rises, and the remaining roll is tracked
 
 ### Wiring
 
-The GPIO pinout, outlets, 12 V circuit, relays and sensors are documented in the app, built from the same configuration as the code.
+The GPIO pinout, outlets and enclosure connectors are documented in the app, built from the same configuration as the code.
 
 ![GPIO wiring](captures/10-cablage.jpg)
 

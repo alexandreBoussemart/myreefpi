@@ -12,9 +12,6 @@
                     <a href="#cablage-prises" aria-controls="cablage-prises" role="tab" data-toggle="tab"><i class="fa fa-plug"></i> Câblage prises</a>
                 </li>
                 <li role="presentation">
-                    <a href="#cablage-relais" aria-controls="cablage-relais" role="tab" data-toggle="tab"><i class="fa fa-toggle-on"></i> Câblage relais</a>
-                </li>
-                <li role="presentation">
                     <a href="#cablage-connecteurs" aria-controls="cablage-connecteurs" role="tab" data-toggle="tab"><i class="fa fa-dot-circle-o"></i> Connecteurs</a>
                 </li>
             </ul>
@@ -27,9 +24,6 @@
         </div>
         <div role="tabpanel" class="tab-pane" id="cablage-prises">
             {{ include('cablage/_prises.html.twig') }}
-        </div>
-        <div role="tabpanel" class="tab-pane" id="cablage-relais">
-            {{ include('cablage/_relais.html.twig') }}
         </div>
         <div role="tabpanel" class="tab-pane" id="cablage-connecteurs">
             {{ include('cablage/_connecteurs.html.twig') }}

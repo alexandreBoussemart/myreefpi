@@ -1717,7 +1717,7 @@ tr.dose-refused td { color: $coral-dark; }
 .strip-number.is-12v { background: $anemone; }
 .strip-legend li { display: flex; align-items: center; gap: 6px; }
 
-// onglet « Câblage relais »
+// schéma de branchement (Nourrissage) et listes d'étapes
 .relay-diagram-scroll { overflow-x: auto; }
 .relay-diagram { display: block; width: 100%; min-width: 760px; max-width: 1000px; margin: 0 auto 10px; font-family: $font; }
 .rd-box { fill: #fff; stroke: #CBD5DD; stroke-width: 2; }
@@ -1728,11 +1728,7 @@ tr.dose-refused td { color: $coral-dark; }
 .rd-term { font-size: 14px; font-weight: 700; fill: $ink; }
 .rd-pcb { font-size: 14px; font-weight: 700; fill: #fff; }
 .rd-relay { font-size: 13px; font-weight: 700; fill: #fff; }
-.rd-jumper { font-size: 14px; font-weight: 700; fill: #212529; }
-.rd-note { font-size: 13px; font-weight: 700; fill: $coral-dark; }
-.rd-legend text { font-size: 13px; fill: $ink; }
 .relay-steps { padding-left: 20px; li { margin-bottom: 6px; } }
-.relay-table { margin-top: 12px; }
 .strip-number.is-static { position: static; display: inline-block; text-align: center; margin-right: 4px; }
 
 // --- Page « Câblage GPIO » ---------------------------------------------------------------------------------
@@ -2948,7 +2944,6 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
     > .cron-plan { grid-area: 2 / 1; }
     > .cron-on { grid-area: 2 / 2; text-align: center; &::before { float: none !important; display: block; margin: 0 0 8px !important; } }
   }
-  .relay-table { th, td { padding: 6px 5px !important; font-size: 12px; } }
 
   // cartes pompes doseuses / nourrisseurs : jamais plus larges que l'écran
   .dose-card-grid, .ha-grid { grid-template-columns: minmax(0, 1fr); > * { min-width: 0; } }

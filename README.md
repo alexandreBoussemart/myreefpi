@@ -65,7 +65,7 @@ Le papier avance quand le niveau monte, et on suit le rouleau restant.
 
 ### Câblage
 
-Le brochage GPIO, les prises, le circuit 12 V, les relais et les capteurs sont documentés dans l'appli, à partir de la même configuration que le code.
+Le brochage GPIO, les prises et les connecteurs du boîtier sont documentés dans l'appli, à partir de la même configuration que le code.
 
 ![Câblage GPIO](captures/10-cablage.jpg)
 
