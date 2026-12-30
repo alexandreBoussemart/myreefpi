@@ -195,11 +195,17 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 - Toute modification de schéma/données = nouveau fichier `migrations/AAAA_MM_JJ_NNN_description.sql` (`app:db:migrate` resynchronise ensuite les fichiers `var/status`) (ne jamais modifier une migration déjà appliquée). Une requête se termine par `;` **en fin de ligne** (les `;` dans un texte sont autorisés) ; pas de procédures stockées.
 - Toute nouvelle commande `app:cron:*` est ajoutée automatiquement à `cron_task` (planifiée chaque minute) au démarrage du planificateur ou à l'ouverture de `/crons` (sinon elle ne tourne pas : après un déploiement, redémarrer le planificateur ou ouvrir `/crons`).
 - Ne pas adapter le code au local : passer par `docker/` (config montée, faux GPIO, sondes factices).
-- Pied de page : « v4.2.1 - Copyright © 2027 ».
+- Pied de page : « v4.3.0 - Copyright © 2027 ».
 - **DOCUMENTATION.md à jour à chaque évolution** (demande de l'utilisateur ; c'était README.md avant le 2026-12-18) : la partie « Fonctionnalités » explique toutes les fonctionnalités, page par page, pour l'utilisateur ; toute fonctionnalité ajoutée, modifiée ou supprimée y est reportée dans le même changement (avec les commandes `make` nouvelles). **README.md** = vitrine pour présenter le projet (captures, en bref, matériel, architecture) : le compléter seulement pour une fonctionnalité majeure ; captures à refaire comme le 2026-12-18 si l'interface change beaucoup.
 
 ## Journal des échanges
 
+- **2026-12-30** — **v4.3.0** : toutes les entrées du 2026-12-30 ci-dessous, et celles du 2026-12-28 jusqu'à v4.2.1.
+- **2026-12-30** — **Affichage contrôlé en 360 px** (demande de l'utilisateur), toutes les pages et tous les onglets : tableaux de Logs en `m-list` (la colonne
+  « Message » des mails était coupée), cartes du module 8 relais à la largeur de l'écran, choix du sens des capteurs raccourci (« Fermé = niveau bas »,
+  valeur par défaut écrite dessous), champs « 25 minutes » et nom des pompes doseuses entiers, icône des sondes non affectées (n'existait pas dans Font Awesome 4.6).
+  Menu ☰ sur téléphone : par-dessus la page (elle ne rétrécit plus), fermé en touchant à côté, jamais mémorisé ouvert. Thème sombre : petits
+  textes éclaircis, utiliser `var(--muted)` et `var(--ok)` (pas `$muted` / `$seaweed`) pour la couleur d'un texte. Encart Home Assistant coupé sur ordinateur.
 - **2026-12-30** — **Corrections de fiabilité** (relecture du code, demande de l'utilisateur : « fais les 7 points »), un test pour chacune :
   alerte plus perdue si l'état change pendant l'envoi (`markNotified()` vérifie la valeur et ne touche plus à la date hors erreur : elle mesure la
   durée du remplissage) ; alerte réessayée chaque minute tant que ni le mail ni l'iPhone ne sont partis ; dose inscrite avant de démarrer, donc

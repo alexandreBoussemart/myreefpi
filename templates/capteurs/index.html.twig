@@ -18,7 +18,7 @@
                         {{ include('_partials/csrf.html.twig') }}
                         <table class="table table-striped table-bordered gpio-table sensors-table m-cards" id="sensors-live" data-url="{{ path('capteurs_etat') }}">
                             <thead>
-                            <tr><th>Capteur</th><th>GPIO (broche)</th><th>Contact lu</th><th>État</th><th>Sens</th></tr>
+                            <tr><th>Capteur</th><th>GPIO (broche)</th><th>Contact lu</th><th>État</th><th>Sens du contact</th></tr>
                             </thead>
                             <tbody>
                             {% for s in sensors %}
@@ -35,12 +35,13 @@
                                         {% elseif s.is_alert %}<span class="sensor-state is-alert"><i class="fa fa-exclamation-triangle"></i> {{ s.alert }}</span>
                                         {% else %}<span class="sensor-state is-ok"><i class="fa fa-check"></i> {{ s.ok }}</span>{% endif %}
                                     </td>
-                                    <td class="m-full" data-label="Sens">
+                                    <td class="m-full" data-label="Sens du contact">
                                         <label class="sr-only" for="sens-{{ s.name }}">Sens de {{ s.label }}</label>
                                         <select id="sens-{{ s.name }}" name="sens[{{ s.name }}]" class="form-control">
-                                            <option value="normal"{{ not s.inverted ? ' selected' }}>{{ s.normal_text }} (par défaut)</option>
-                                            <option value="inverse"{{ s.inverted ? ' selected' }}>{{ s.inverse_text }} (inversé)</option>
+                                            <option value="normal"{{ not s.inverted ? ' selected' }}>{{ s.normal_text }}</option>
+                                            <option value="inverse"{{ s.inverted ? ' selected' }}>{{ s.inverse_text }}</option>
                                         </select>
+                                        <small class="sensor-default">Par défaut : {{ s.alert_raw == 0 ? 'fermé' : 'ouvert' }}</small>
                                     </td>
                                 </tr>
                             {% endfor %}

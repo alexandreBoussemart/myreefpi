@@ -58,8 +58,8 @@ final class FiltreRouleauController extends AbstractController
             'inverted' => $inverted,
             'sens' => [
                 // sens par défaut (Levels::SENSORS) : contact fermé = niveau trop haut
-                'normal' => 'Contact fermé = niveau trop haut (par défaut)',
-                'inverse' => 'Contact ouvert = niveau trop haut (inversé)',
+                'normal' => 'Fermé = niveau trop haut',
+                'inverse' => 'Ouvert = niveau trop haut',
             ],
             'count_day' => $roller->countSince(new \DateTimeImmutable('-24 hours')),
             'count_week' => $roller->countSince(new \DateTimeImmutable('-7 days')),

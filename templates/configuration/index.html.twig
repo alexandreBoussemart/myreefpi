@@ -191,7 +191,7 @@
                                 {% for p in probes %}
                                     <div class="reef-action{{ not p.present ? ' is-due' }}">
                                         <div class="reef-action-head">
-                                            <span class="reef-action-icon is-lagoon"><i class="fa {{ p.role == 'eau' ? 'fa-tint' : (p.role == 'air' ? 'fa-cloud' : 'fa-thermometer-empty') }}"></i></span>
+                                            <span class="reef-action-icon is-lagoon"><i class="fa {{ p.role == 'eau' ? 'fa-tint' : (p.role == 'air' ? 'fa-cloud' : 'fa-thermometer-half') }}"></i></span>
                                             <div>
                                                 <h3><code>{{ p.serial }}</code></h3>
                                                 <p>{{ p.present ? 'Présente sur le bus' : 'Affectée mais absente du bus' }}</p>

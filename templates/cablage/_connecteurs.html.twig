@@ -9,7 +9,7 @@
         {% for p in c.pins %}
             {% set pos = c.face[loop.index0] %}
             <circle cx="{{ pos.x }}" cy="{{ pos.y }}" r="7.5" fill="{{ p.color }}" stroke="#fff" stroke-width="1.5"/>
-            <text x="{{ pos.x }}" y="{{ pos.y + 3.6 }}" class="gx-num" text-anchor="middle">{{ p.n }}</text>
+            <text x="{{ pos.x }}" y="{{ pos.y + 3.6 }}" class="gx-num{{ p.role == 'non câblée' ? ' is-free' }}" text-anchor="middle">{{ p.n }}</text>
         {% endfor %}
     </svg>
 {% endmacro %}
@@ -50,7 +50,7 @@
                 <tbody>
                 {% for p in c.pins %}
                     <tr>
-                        <td><span class="gx-dot is-num" style="background: {{ p.color }}">{{ p.n }}</span></td>
+                        <td><span class="gx-dot is-num{{ p.role == 'non câblée' ? ' is-free' }}" style="background: {{ p.color }}">{{ p.n }}</span></td>
                         <td><strong>{{ p.role }}</strong></td>
                         <td data-side="Boîtier">{{ p.box }}</td>
                         <td data-side="Appareil">{{ p.device }}</td>

@@ -187,6 +187,8 @@ final class HardwareController extends AbstractController
             // valeur brute (0 = contact fermé) qui signale l'alerte avec le réglage actuel
             $alertRaw = $inverted ? 1 - $sensor['alert_raw'] : $sensor['alert_raw'];
             $value = $raw[$name] ?? null;
+            // « niveau trop haut (papier encrassé) » : la précision ne tient pas dans le menu sur un téléphone
+            $alert = mb_strtolower((string)preg_replace('/ \(.*\)$/', '', $sensor['alert']));
             $sensors[] = $sensor + [
                 'name' => $name,
                 'bcm' => $pins[$name],
@@ -194,8 +196,8 @@ final class HardwareController extends AbstractController
                 'inverted' => $inverted,
                 'raw' => $value,
                 'is_alert' => $value === null ? null : $value === $alertRaw,
-                'normal_text' => sprintf('Contact %s = %s', $sensor['alert_raw'] === 0 ? 'fermé' : 'ouvert', mb_strtolower($sensor['alert'])),
-                'inverse_text' => sprintf('Contact %s = %s', $sensor['alert_raw'] === 0 ? 'ouvert' : 'fermé', mb_strtolower($sensor['alert'])),
+                'normal_text' => sprintf('%s = %s', $sensor['alert_raw'] === 0 ? 'Fermé' : 'Ouvert', $alert),
+                'inverse_text' => sprintf('%s = %s', $sensor['alert_raw'] === 0 ? 'Ouvert' : 'Fermé', $alert),
             ];
         }
 

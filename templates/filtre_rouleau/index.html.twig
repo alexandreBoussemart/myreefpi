@@ -115,12 +115,12 @@
                                 <p class="help-block">Le niveau doit rester haut sans interruption pendant ce délai (pas d'avance sur une vague).</p>
                             </div>
                             <div>
-                                <label for="roller-sens">Sens du flotteur</label>
+                                <label for="roller-sens">Sens du contact du flotteur</label>
                                 <select id="roller-sens" name="sens" class="form-control">
                                     <option value="normal"{{ not inverted ? ' selected' }}>{{ sens.normal }}</option>
                                     <option value="inverse"{{ inverted ? ' selected' }}>{{ sens.inverse }}</option>
                                 </select>
-                                <p class="help-block" data-live="contact">Contact lu actuellement : {{ raw is null ? 'inconnu' : (raw == 0 ? 'fermé (0)' : 'ouvert (1)') }}.</p>
+                                <p class="help-block" data-live="contact">Par défaut : fermé. Contact lu actuellement : {{ raw is null ? 'inconnu' : (raw == 0 ? 'fermé (0)' : 'ouvert (1)') }}.</p>
                             </div>
                         </div>
                         <div class="config-section-actions">

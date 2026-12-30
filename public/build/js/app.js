@@ -130,12 +130,28 @@
     });
 
     // ---- menu latéral réduit / déplié, préférence mémorisée ----
+    // téléphone : nav-sm = menu ouvert par-dessus la page, refermé en touchant à côté, jamais mémorisé
+    var phone = window.matchMedia('(max-width: 767px)');
+    function setMenu(small) {
+        document.body.classList.toggle('nav-sm', small);
+        document.body.classList.toggle('nav-md', !small);
+        if (!phone.matches) {
+            try { localStorage.setItem('myreefpi-nav', small ? 'sm' : 'md'); } catch (err) { /* stockage indisponible */ }
+        }
+        window.dispatchEvent(new Event('resize'));
+    }
     on('click', '#menu_toggle', function (e) {
         e.preventDefault();
-        var small = document.body.classList.toggle('nav-sm');
-        document.body.classList.toggle('nav-md', !small);
-        try { localStorage.setItem('myreefpi-nav', small ? 'sm' : 'md'); } catch (err) { /* stockage indisponible */ }
-        window.dispatchEvent(new Event('resize'));
+        setMenu(!document.body.classList.contains('nav-sm'));
+    });
+    document.addEventListener('click', function (e) {
+        // le voile est dessiné par .main_container : rien de la page n'est actionné dessous
+        if (phone.matches && document.body.classList.contains('nav-sm') && e.target.classList.contains('main_container')) {
+            setMenu(false);
+        }
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted && phone.matches) { setMenu(false); } // retour arrière de Safari : page rendue telle quelle
     });
 
     // ---- thème : Auto (réglage de l'appareil) → Sombre → Clair, mémorisé ----

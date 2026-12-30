@@ -202,7 +202,7 @@ body .container.body .right_col {
     font-weight: 600;
     color: $ocean !important;
 
-    small { color: $muted; }
+    small { color: var(--muted); }
   }
 }
 
@@ -245,11 +245,11 @@ body .container.body .right_col {
 
   &:hover { transform: translateY(-3px); }
 
-  .count_top { color: $muted !important; font-weight: 700; }
-  .count_top i { color: $seaweed !important; }
-  .count { color: $seaweed !important; font-family: $font-title; font-weight: 600; }
+  .count_top { color: var(--muted) !important; font-weight: 700; }
+  .count_top i { color: var(--ok) !important; }
+  .count { color: var(--ok) !important; font-family: $font-title; font-weight: 600; }
   .count small { color: $ink; font-family: $font; }
-  .count_bottom { color: $muted; }
+  .count_bottom { color: var(--muted); }
 
   &.error {
     border-color: rgba($coral, 0.4);
@@ -287,7 +287,7 @@ ul.to_do li {
   &.progress-bar-success { background-image: linear-gradient(90deg, $seaweed, #52D3A8) !important; }
 }
 
-.progress-content p small, .progress-content p span { color: $muted; }
+.progress-content p small, .progress-content p span { color: var(--muted); }
 
 // --- Boutons -------------------------------------------------------------------------
 .btn {
@@ -349,12 +349,12 @@ ul.to_do li {
   ul { list-style: none; margin: 6px 0; padding: 0; }
   li { padding: 4px 0; border-bottom: 1px dashed rgba($seaweed, .25); }
   li:last-child { border-bottom: 0; }
-  small { color: $muted; }
+  small { color: var(--muted); }
 }
-.pause-pop-title { color: $seaweed; font-family: $font-title; font-size: 14px; }
+.pause-pop-title { color: var(--ok); font-family: $font-title; font-size: 14px; }
 .pause-pop-min {
   float: right; padding: 0 8px; border-radius: 10px;
-  background: rgba($seaweed, .14); color: $seaweed; font-weight: 700; font-size: 12px;
+  background: rgba($seaweed, .14); color: var(--ok); font-weight: 700; font-size: 12px;
 }
 .pause-pop-foot { display: block; margin-top: 2px; font-size: 11.5px; }
 .pause-pop-wrap:hover, .pause-pop-wrap:focus-within {
@@ -370,7 +370,7 @@ ul.to_do li {
   &:focus { border-color: $lagoon !important; box-shadow: 0 0 0 3px rgba($aqua, 0.25) !important; }
 }
 
-.info { color: $muted; }
+.info { color: var(--muted); }
 
 // --- Calendrier de nourrissage -------------------------------------------------------
 .calendrier {
@@ -425,7 +425,7 @@ $night: #0E2A4A;
 $dawn: #F6B26B;
 $day: #DFF4FB;
 .week-legend {
-  list-style: none; margin: 12px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: $muted;
+  list-style: none; margin: 12px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted);
   li { display: flex; align-items: center; gap: 6px; }
 }
 .week-key {
@@ -436,7 +436,7 @@ $day: #DFF4FB;
   &.is-now { height: 2px; background: $coral; }
   &.is-extra { width: 12px; height: 12px; border-radius: 50%; &.coraux { background: $coral; } &.bacterie { background: $violet; } }
   &.is-dot { width: 9px; height: 9px; border-radius: 50%; background: $lagoon; }
-  &.is-care { width: auto; height: auto; padding: 1px 4px; font-size: 10px; color: $seaweed; border: 1px dashed $seaweed; background: transparent; }
+  &.is-care { width: auto; height: auto; padding: 1px 4px; font-size: 10px; color: var(--ok); border: 1px dashed $seaweed; background: transparent; }
 }
 .calendrier.agenda {
   align-items: stretch;
@@ -444,7 +444,7 @@ $day: #DFF4FB;
   .title {
     flex-direction: column; height: auto !important; padding: 8px 6px 4px; gap: 1px;
     span { font-size: 14px; }
-    small { font-family: $font; font-size: 11px; letter-spacing: 0; color: $muted; font-weight: 600; }
+    small { font-family: $font; font-size: 11px; letter-spacing: 0; color: var(--muted); font-weight: 600; }
   }
   &.today .title small, .today .title small { color: $coral-dark; }
   // barre 0 h → 24 h : nuit, aube, jour, crépuscule, nuit
@@ -465,7 +465,7 @@ $day: #DFF4FB;
     box-shadow: 0 0 5px rgba($coral, 0.9);
   }
   .day-scale {
-    display: flex; justify-content: space-between; margin: 2px 8px 0; font-size: 8.5px; color: $muted; font-weight: 700;
+    display: flex; justify-content: space-between; margin: 2px 8px 0; font-size: 8.5px; color: var(--muted); font-weight: 700;
   }
   .day-events { list-style: none; margin: 8px 0 0; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 5px; }
   .ev {
@@ -478,11 +478,11 @@ $day: #DFF4FB;
     em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; color: #fff; background: $lagoon;
       &.poisson { background: rgba($lagoon, 0.15); color: $ocean; }
       &.coraux { background: $coral; } &.bacterie { background: $violet; } }
-    .ev-status { grid-column: 2; font-size: 10px; font-weight: 700; color: $muted; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
+    .ev-status { grid-column: 2; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
     &.ev-light_on { border-left-color: $anemone; background: rgba($dawn, 0.22); .ev-what { color: darken($anemone, 8%); } }
     &.ev-light_off { border-left-color: $night; background: rgba($night, 0.08); .ev-what { color: $night; } }
     &.ev-feed.is-night { border-left-color: $night; }
-    &.st-fait .ev-status { color: $seaweed; }
+    &.st-fait .ev-status { color: var(--ok); }
     &.st-manque .ev-status, &.st-erreur .ev-status { color: $coral-dark; }
     &.st-saute, &.st-desactive { .ev-what { text-decoration: line-through; } }
     &.is-past { opacity: 0.5; }
@@ -491,13 +491,13 @@ $day: #DFF4FB;
   }
   // entretien du jour : tests d'eau, changement d'eau, nettoyages
   .day-care { list-style: none; margin: 0; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 4px;
-    &::before { content: "Entretien"; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: $muted; padding-left: 2px; }
+    &::before { content: "Entretien"; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); padding-left: 2px; }
   }
   .care {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; padding: 5px 7px; border-radius: 9px;
     font-size: 11.5px; font-weight: 700; line-height: 1.25; color: $ocean;
     background: rgba($seaweed, 0.12); border: 1px dashed rgba($seaweed, 0.6);
-    > .fa { width: 13px; text-align: center; color: $seaweed; }
+    > .fa { width: 13px; text-align: center; color: var(--ok); }
     span { flex: 1; min-width: 0; }
     em { flex-basis: 100%; padding-left: 18px; font-style: normal; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
     &.care-test { background: rgba($anemone, 0.10); border-color: rgba($anemone, 0.55); > .fa { color: $anemone; } }
@@ -576,9 +576,9 @@ $day: #DFF4FB;
     border-color: $seaweed;
     background: linear-gradient(180deg, rgba($seaweed, 0.10), #fff 70%);
     box-shadow: 0 6px 16px rgba($seaweed, 0.18);
-    .socket-icon { color: $seaweed; }
+    .socket-icon { color: var(--ok); }
   }
-  &.is-off .socket-icon { color: $muted; opacity: 0.7; }
+  &.is-off .socket-icon { color: var(--muted); opacity: 0.7; }
   &.is-unknown { opacity: 0.6; }
   &.is-busy { opacity: 0.6; pointer-events: none; }
 }
@@ -589,7 +589,7 @@ $day: #DFF4FB;
   left: 8px;
   font-family: $font-title;
   font-size: 12px;
-  color: $muted;
+  color: var(--muted);
 }
 
 .socket-number.is-12v { color: #fff; background: $anemone; border-radius: 8px; padding: 0 6px; font-size: 11px; }
@@ -609,9 +609,9 @@ $day: #DFF4FB;
 
 .socket-icon { font-size: 26px; margin-top: 6px; }
 .socket-label { font-family: $font-title; font-weight: 600; color: $ink; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
-.socket-state { font-size: 12px; font-weight: 700; color: $muted; }
-.socket.is-on .socket-state { color: $seaweed; }
-.socket-locked-info { font-size: 11px; color: $muted; }
+.socket-state { font-size: 12px; font-weight: 700; color: var(--muted); }
+.socket.is-on .socket-state { color: var(--ok); }
+.socket-locked-info { font-size: 11px; color: var(--muted); }
 .socket-form { margin: 0; }
 
 .socket-toggle {
@@ -659,7 +659,7 @@ $day: #DFF4FB;
 // --- Pied de page : sable --------------------------------------------------------------------
 .footer {
   background: transparent !important;
-  color: $muted;
+  color: var(--muted);
   text-align: center;
   position: relative;
   z-index: 2;
@@ -870,7 +870,7 @@ body.login {
       img { width: 70px; animation: reef-bob 3s ease-in-out infinite; }
     }
 
-    .login-subtitle { color: $muted; margin: -10px 0 20px; }
+    .login-subtitle { color: var(--muted); margin: -10px 0 20px; }
 
     input[type="text"], input[type="password"] {
       border-radius: 12px !important;
@@ -1271,7 +1271,7 @@ body.login .reef-decor .shrimp { bottom: 18px; }
   > strong { color: $ocean; margin-right: 4px; }
   .btn { margin: 0; min-width: 92px; }
   .roller-manual-timer { font-weight: 700; color: $ink; font-variant-numeric: tabular-nums; }
-  small { flex-basis: 100%; color: $muted; }
+  small { flex-basis: 100%; color: var(--muted); }
 }
 html[data-theme="dark"] .roller-manual { background: rgba(255, 255, 255, 0.05); > strong { color: $aqua; } .roller-manual-timer { color: #DCEFF8; } }
 .roll-calib-timer { font-variant-numeric: tabular-nums; }
@@ -1279,14 +1279,14 @@ html[data-theme="dark"] .roller-manual { background: rgba(255, 255, 255, 0.05); 
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
   .fa { font-size: 24px; }
   strong { display: block; font-family: $font-title; font-size: 16px; }
-  small { color: $muted; }
-  &.is-ok { background: rgba($seaweed, 0.12); color: $seaweed; }
+  small { color: var(--muted); }
+  &.is-ok { background: rgba($seaweed, 0.12); color: var(--ok); }
   &.is-busy { background: rgba($lagoon, 0.12); color: $ocean; }
   &.is-error { background: rgba($coral, 0.15); color: $coral-dark; }
 }
 .roller-facts {
   display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px;
-  dt { color: $muted; font-weight: 600; }
+  dt { color: var(--muted); font-weight: 600; }
   dd { margin: 0; color: $ink; }
 }
 .roller-settings {
@@ -1304,7 +1304,7 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
 .push-steps { padding-left: 20px; li { margin-bottom: 6px; } }
 .push-topic-copy { user-select: all; }
 .push-test-level { width: auto; display: inline-block; }
-.level-legend { list-style: none; padding: 0; margin: 0 0 10px; font-size: 12px; color: $muted; li { margin-bottom: 4px; } }
+.level-legend { list-style: none; padding: 0; margin: 0 0 10px; font-size: 12px; color: var(--muted); li { margin-bottom: 4px; } }
 .level-badge {
   display: inline-block; padding: 0 8px; border-radius: 8px; font-weight: 700; color: #fff; margin-right: 4px;
   &.is-critique { background: $coral-dark; }
@@ -1319,7 +1319,7 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
   &.is-critique { color: $coral-dark; border-color: $coral; }
   &.is-importante { color: darken($anemone, 8%); border-color: $anemone; }
   &.is-info { color: $ocean; }
-  &.is-aucune { color: $muted; }
+  &.is-aucune { color: var(--muted); }
 }
 
 // --- Page Pompes doseuses ----------------------------------------------------------------------
@@ -1327,19 +1327,19 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
 .dosage-auto-form { display: flex; align-items: center; gap: 10px; margin: 0; label { margin: 0; } }
 .dosage-state {
   padding: 3px 12px; border-radius: 10px; font-weight: 700;
-  &.is-ok { background: rgba($seaweed, 0.12); color: $seaweed; }
+  &.is-ok { background: rgba($seaweed, 0.12); color: var(--ok); }
   &.is-error { background: rgba($coral, 0.15); color: $coral-dark; }
 }
-.dosage-rules { color: $muted; font-size: 12px; }
+.dosage-rules { color: var(--muted); font-size: 12px; }
 .dose-card-grid { display: grid; grid-template-columns: 1fr; gap: 14px 28px; }
 @media (min-width: 992px) { .dose-card-grid { grid-template-columns: minmax(280px, 360px) 1fr; } }
 .dose-pump.is-uncalibrated { border-color: rgba($anemone, 0.5); }
-.dose-calib { font-weight: 700; margin-bottom: 10px; &.is-ok { color: $seaweed; } &.is-ko { color: darken($anemone, 8%); } }
+.dose-calib { font-weight: 700; margin-bottom: 10px; &.is-ok { color: var(--ok); } &.is-ko { color: darken($anemone, 8%); } }
 .dose-today {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; text-align: center;
   div { background: rgba($lagoon, 0.07); border-radius: 10px; padding: 6px 4px; }
   strong { display: block; font-family: $font-title; font-size: 16px; color: $ink; }
-  small { color: $muted; font-size: 11px; }
+  small { color: var(--muted); font-size: 11px; }
 }
 .dose-manual { margin-bottom: 14px; label { font-weight: 700; } .btn { margin: 0; }
   // champ et bouton Run séparés (plus collés en groupe)
@@ -1355,7 +1355,7 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
 .dose-table {
   margin-bottom: 0;
   min-width: 330px;
-  th { font-size: 12px; color: $muted; }
+  th { font-size: 12px; color: var(--muted); }
   td { padding: 4px !important; vertical-align: middle !important; }
   input.form-control { padding: 4px 6px; height: 30px; }
   td:first-child { width: 84px; input { min-width: 80px; } }
@@ -1365,11 +1365,11 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
   label { margin: 0 1px; cursor: pointer; }
   input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   label { margin: 0; }
-  span { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; font-size: 11px; font-weight: 700; background: rgba($muted, 0.15); color: $muted; }
+  span { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; font-size: 11px; font-weight: 700; background: rgba($muted, 0.15); color: var(--muted); }
   input:checked + span { background: $lagoon; color: #fff; }
   input:focus-visible + span { outline: 2px solid $ocean; }
 }
-.dose-total { font-size: 12px; color: $muted; }
+.dose-total { font-size: 12px; color: var(--muted); }
 .dose-buttons { display: flex; flex-wrap: wrap; gap: 6px; .btn { margin: 0; } }
 .dose-spread[hidden] { display: none; }
 .dose-spread { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba($lagoon, 0.07);
@@ -1390,7 +1390,7 @@ html[data-theme="dark"] .roller-settings h3 { color: $aqua; }
 }
 .balling-recipe-list { list-style: none; margin: 0; padding: 0;
   li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed rgba($muted, 0.25); &:last-child { border-bottom: 0; } }
-  li.is-none { color: $muted; font-style: italic; }
+  li.is-none { color: var(--muted); font-style: italic; }
 }
 .balling-qty { flex: 0 0 64px; text-align: right; font-family: $font-title; font-weight: 600; font-size: 16px; color: $ocean; }
 html[data-theme="dark"] .balling-recipe { background: #0B3350; border-color: rgba($aqua, 0.2); }
@@ -1410,14 +1410,14 @@ tr.dose-refused td { color: $coral-dark; }
   list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px;
   li { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: rgba($lagoon, 0.08); color: $ink; }
   strong { font-family: $font-title; font-size: 16px; }
-  span { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 8px; background: rgba($muted, 0.15); color: $muted; }
-  .is-fait span { background: rgba($seaweed, 0.15); color: $seaweed; }
+  span { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 8px; background: rgba($muted, 0.15); color: var(--muted); }
+  .is-fait span { background: rgba($seaweed, 0.15); color: var(--ok); }
   .is-a_venir span { background: rgba($lagoon, 0.15); color: $ocean; }
   .is-saute span, .is-desactive span { background: rgba($anemone, 0.15); color: darken($anemone, 8%); }
   .is-erreur span { background: rgba($coral, 0.15); color: $coral-dark; }
   .is-desactive, .is-saute { opacity: 0.75; text-decoration: line-through; text-decoration-color: rgba($anemone, 0.6); }
 }
-.feed-note { font-weight: 700; margin-bottom: 8px; &.is-skipped { color: darken($anemone, 8%); } &.is-off { color: $muted; } }
+.feed-note { font-weight: 700; margin-bottom: 8px; &.is-skipped { color: darken($anemone, 8%); } &.is-off { color: var(--muted); } }
 .feed-today-form { margin: 0; .btn { margin: 0; } }
 .dose-left .feed-today-form { margin-bottom: 16px; }
 .feed-dashboard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; .feed-today { margin: 0; } }
@@ -1488,7 +1488,7 @@ tr.dose-refused td { color: $coral-dark; }
 }
 .reef-off-button {
   display: flex; margin: 0; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
-  background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 12px rgba($deep, 0.12); color: $muted;
+  background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 12px rgba($deep, 0.12); color: var(--muted);
   font-family: $font-title; font-weight: 600; font-size: 14px;
   .fa { font-size: 16px; }
   &:focus-visible { outline: 2px solid $lagoon; outline-offset: 2px; }
@@ -1501,7 +1501,7 @@ tr.dose-refused td { color: $coral-dark; }
 .reef-off-list {
   list-style: none; padding: 0; margin: 0; font-size: 13px;
   li { border-top: 1px dashed rgba($lagoon, 0.2); }
-  a { display: block; padding: 7px 0; color: inherit; &:hover { color: $lagoon; } &::before { content: "\f011"; font-family: FontAwesome; margin-right: 8px; color: $muted; } }
+  a { display: block; padding: 7px 0; color: inherit; &:hover { color: $lagoon; } &::before { content: "\f011"; font-family: FontAwesome; margin-right: 8px; color: var(--muted); } }
 }
 @media (max-width: 767px) {
   .reef-off-pop { position: fixed; left: 12px; right: 12px; top: 62px; width: auto; max-width: none; }
@@ -1510,7 +1510,7 @@ tr.dose-refused td { color: $coral-dark; }
 
 // --- Configuration : Home Assistant ----------------------------------------------------------------
 .ha-grid { display: grid; grid-template-columns: 1fr; gap: 14px 28px; }
-@media (min-width: 992px) { .ha-grid { grid-template-columns: 1fr 1.2fr; } }
+@media (min-width: 992px) { .ha-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
 .ha-token { font-family: monospace; }
 .ha-yaml-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; .btn { margin: 0; } }
 .ha-yaml { font-size: 12px; max-height: 460px; overflow: auto; background: #0F2233; color: #CDE7F5; border: 0; border-radius: 12px; padding: 12px 14px; white-space: pre; }
@@ -1518,7 +1518,7 @@ tr.dose-refused td { color: $coral-dark; }
 // --- Configuration : MQTT et commandes vocales -----------------------------------------------------
 .mqtt-state {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; font-weight: 700;
-  &.mqtt-state-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.mqtt-state-ok { background: rgba($seaweed, 0.14); color: var(--ok); }
   &.mqtt-state-error { background: rgba($coral, 0.14); color: darken($coral, 12%); }
   &.mqtt-state-off { background: rgba($ocean, 0.08); color: $ocean; }
 }
@@ -1531,15 +1531,15 @@ tr.dose-refused td { color: $coral-dark; }
 .sensors-table select { min-width: 260px; }
 .sensor-state {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 10px; font-weight: 700; font-size: 12px;
-  &.is-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.is-ok { background: rgba($seaweed, 0.14); color: var(--ok); }
   &.is-alert { background: rgba($coral, 0.15); color: $coral-dark; }
-  &.is-unknown { background: rgba($muted, 0.15); color: $muted; }
+  &.is-unknown { background: rgba($muted, 0.15); color: var(--muted); }
 }
 .sensor-contact .fa { color: $ocean; }
 .sensors-actions { display: flex; gap: 10px; margin: 4px 0 12px; .btn { margin: 0; } }
 
 // --- Configuration : notifications mail -------------------------------------------------------
-.mail-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; color: $muted; }
+.mail-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; color: var(--muted); }
 .mail-badge {
   display: inline-flex;
   align-items: center;
@@ -1548,7 +1548,7 @@ tr.dose-refused td { color: $coral-dark; }
   border-radius: 10px;
   font-size: 12px;
   font-weight: 700;
-  &.is-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  &.is-ok { background: rgba($seaweed, 0.14); color: var(--ok); }
   &.is-info { background: rgba($lagoon, 0.12); color: $ocean; }
   &.is-warn { background: rgba($anemone, 0.15); color: darken($anemone, 8%); }
 }
@@ -1564,11 +1564,11 @@ tr.dose-refused td { color: $coral-dark; }
   .help-block { font-size: 12px; margin: 4px 0 0; }
 }
 .mail-row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
-.mail-clear { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; font-size: 12px; margin-top: 6px; color: $muted; }
+.mail-clear { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; font-size: 12px; margin-top: 6px; color: var(--muted); }
 .mail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; .btn { margin: 0; } }
 .mail-test-result {
   font-weight: 700;
-  &.is-ok { color: $seaweed; }
+  &.is-ok { color: var(--ok); }
   &.is-error { color: $coral-dark; }
 }
 
@@ -1603,7 +1603,7 @@ tr.dose-refused td { color: $coral-dark; }
   align-items: baseline;
   gap: 10px;
   margin: 0 0 8px 34px;
-  color: $muted;
+  color: var(--muted);
   strong { font-family: $font-title; font-size: 16px; color: $ink; }
 }
 
@@ -1694,7 +1694,7 @@ tr.dose-refused td { color: $coral-dark; }
   justify-content: center;
   gap: 5px;
   .fa { color: $lagoon; }
-  .fa-lock { color: $muted; }
+  .fa-lock { color: var(--muted); }
 }
 
 .strip-badges { display: flex; gap: 4px; align-items: center; }
@@ -1712,7 +1712,7 @@ tr.dose-refused td { color: $coral-dark; }
 }
 .strip-body.is-direct { background: linear-gradient(180deg, #FFFFFF 0%, #F6F1E7 100%); border-style: dashed; }
 
-.strip-gpio { font-size: 11px; color: $muted; white-space: nowrap; }
+.strip-gpio { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
 .strip-number.is-12v { background: $anemone; }
 .strip-legend li { display: flex; align-items: center; gap: 6px; }
@@ -1752,7 +1752,7 @@ $gpio-colors: (
   padding: 0;
   margin: 4px 0 18px;
 
-  li { display: flex; align-items: center; gap: 6px; font-weight: 600; color: $muted; }
+  li { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--muted); }
 }
 
 .gpio-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
@@ -1870,7 +1870,7 @@ $gpio-colors: (
   background: rgba($foam, 0.8);
   color: $ocean;
 
-  &.is-ok { background: rgba($seaweed, 0.12); color: $seaweed; }
+  &.is-ok { background: rgba($seaweed, 0.12); color: var(--ok); }
   &.is-alert { background: $coral; color: #fff; box-shadow: 0 4px 12px rgba($coral, 0.35); animation: reef-alert-badge 2s ease-in-out infinite; }
   &.is-above { background: rgba($coral, 0.15); color: $coral-dark; }
   &.is-below { background: rgba(#1D4E89, 0.12); color: #1D4E89; }
@@ -1884,7 +1884,7 @@ $gpio-colors: (
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: $muted;
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -2094,7 +2094,7 @@ $gpio-colors: (
   gap: 12px;
 
   h3 { margin: 0; font-family: $font-title; font-size: 15px; font-weight: 600; color: $ocean; }
-  p { margin: 2px 0 0; font-size: 12px; color: $muted; }
+  p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 }
 
 .reef-action-icon {
@@ -2127,7 +2127,7 @@ $gpio-colors: (
 .reef-action-meta {
   margin: 0;
   font-size: 12px;
-  color: $muted;
+  color: var(--muted);
 
   strong { color: $coral-dark; }
 }
@@ -2188,7 +2188,7 @@ $gpio-colors: (
 }
 
 // --- Page Analyse : cartes de saisie des paramètres d'eau ------------------------------------------------------
-.water-intro { color: $muted; margin: 2px 0 14px; font-size: 13px; i { color: $lagoon; margin-right: 4px; } }
+.water-intro { color: var(--muted); margin: 2px 0 14px; font-size: 13px; i { color: $lagoon; margin-right: 4px; } }
 
 .water-grid {
   display: grid;
@@ -2250,7 +2250,7 @@ $gpio-colors: (
   min-width: 0;
   line-height: 1.2;
   strong { display: block; font-family: $font-title; font-weight: 600; color: $ink; font-size: 14px; }
-  small { color: $muted; font-size: 11.5px; }
+  small { color: var(--muted); font-size: 11.5px; }
 }
 
 .water-badge {
@@ -2271,16 +2271,16 @@ $gpio-colors: (
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 6px;
-  &.water-none { color: $muted; font-style: italic; font-size: 13px; }
+  &.water-none { color: var(--muted); font-style: italic; font-size: 13px; }
 }
 .water-value { font-family: $font-title; font-size: 28px; font-weight: 600; line-height: 1; color: $ink; }
-.water-unit { color: $muted; font-size: 13px; }
+.water-unit { color: var(--muted); font-size: 13px; }
 .water-meta {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 11.5px;
-  color: $muted;
+  color: var(--muted);
 }
 .water-trend { font-weight: 700; color: $ocean; white-space: nowrap; i { font-size: 10px; } }
 
@@ -2306,7 +2306,7 @@ $gpio-colors: (
 }
 
 .water-gauge-limits { // début et fin de la zone cible, sous la jauge
-  position: relative; height: 13px; margin-top: -5px; font-size: 10.5px; line-height: 13px; color: $muted;
+  position: relative; height: 13px; margin-top: -5px; font-size: 10.5px; line-height: 13px; color: var(--muted);
   span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; &.is-start { transform: none; } }
 }
 
@@ -2333,7 +2333,7 @@ $gpio-colors: (
   .water-input-unit {
     position: absolute; right: 12px; top: 50%;
     transform: translateY(-50%);
-    color: $muted;
+    color: var(--muted);
     font-size: 12px;
     pointer-events: none;
   }
@@ -2404,11 +2404,11 @@ input.js-switch {
   gap: 8px 16px;
   margin: 0 0 10px;
 
-  label { font-weight: 600; color: $muted; display: flex; align-items: center; gap: 6px; margin: 0; }
+  label { font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; margin: 0; }
   .form-control { width: auto; display: inline-block; }
   input[type=search] { width: 200px; max-width: 60vw; }
 }
-.dt-bottom { margin: 10px 0 0; color: $muted; }
+.dt-bottom { margin: 10px 0 0; color: var(--muted); }
 .dt-pages { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .dt-pages .btn.active { background: $ocean; border-color: $ocean; color: #fff; }
 th.dt-sortable {
@@ -2421,7 +2421,7 @@ th.dt-sortable {
   &.dt-desc::after { content: " ▼"; color: $ocean; }
   &:focus-visible { outline: 2px solid $lagoon; outline-offset: -2px; }
 }
-td.dt-empty { text-align: center; color: $muted; }
+td.dt-empty { text-align: center; color: var(--muted); }
 
 // Actions rapides : boutons Pause / Changement d'eau de même largeur, icône et texte alignés à gauche
 .form-timer button.btn-default {
@@ -2442,7 +2442,7 @@ td.dt-empty { text-align: center; color: $muted; }
   margin-top: 8px;
 
   input[type=time] { flex: 0 1 7.5em; width: 7.5em !important; min-width: 0; }
-  > span { color: $muted; font-weight: 600; }
+  > span { color: var(--muted); font-weight: 600; }
 }
 
 // --- Bouton de thème (barre du haut) ------------------------------------------------
@@ -2589,7 +2589,7 @@ html[data-theme="dark"] {
 }
 
 // graphique sans donnée (ex. appoint d'eau osmosée avant les premiers remplissages)
-.reef-chart-empty { margin: 0; padding: 40px 16px; text-align: center; color: $muted; }
+.reef-chart-empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--muted); }
 
 // --- Pompes doseuses : couleurs des 3 éléments Balling (étiquettes Zoanthus) ---------------
 // 1 = Zoa Calcium (fuchsia), 2 = Zoa Bicarbo (jaune), 3 = Zoa Mineral (turquoise)
@@ -2625,12 +2625,12 @@ html[data-theme="dark"] {
   .strip-number { background: var(--pump) !important; color: var(--pump-ink) !important; border-color: var(--pump) !important; }
 }
 .balling-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
-  small { display: block; color: $muted; } }
-.balling-value { margin: 4px 0; color: $muted; span { font-family: $font-title; font-size: 2em; color: $ink; } }
-.balling-now { color: $muted; .is-up { color: $anemone; } .is-down { color: $lagoon; } .is-ok { color: $seaweed; } }
+  small { display: block; color: var(--muted); } }
+.balling-value { margin: 4px 0; color: var(--muted); span { font-family: $font-title; font-size: 2em; color: $ink; } }
+.balling-now { color: var(--muted); .is-up { color: $anemone; } .is-down { color: $lagoon; } .is-ok { color: var(--ok); } }
 .balling-facts { padding-left: 18px; margin: 8px 0; color: $ink; font-size: 0.95em; }
 .balling-warn { color: $anemone; font-weight: 600; }
-.balling-missing { color: $muted; }
+.balling-missing { color: var(--muted); }
 .balling-form { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end;
   label { font-weight: 600; display: flex; flex-direction: column; gap: 4px; } .form-control { width: 12em; } }
 html[data-theme="dark"] {
@@ -2645,62 +2645,63 @@ html[data-theme="dark"] {
   background: rgba($lagoon, 0.07); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
   .reserve-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; margin-bottom: 6px;
     > strong { font-family: $font-title; color: $ink; }
-    span { color: $muted; font-size: 13px; strong { color: $ink; } }
+    span { color: var(--muted); font-size: 13px; strong { color: $ink; } }
   }
   .progress { margin: 4px 0 6px; height: 12px; }
   .progress-bar { background: var(--pump, #{$seaweed}) !important; background-image: none !important; }
-  > small { display: block; color: $muted; font-size: 12px; margin-bottom: 8px; }
+  > small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
   .reserve-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end;
-    label { flex: 1 1 140px; margin: 0; font-size: 12px; font-weight: 600; color: $muted; small { font-weight: 400; } }
+    label { flex: 1 1 140px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); small { font-weight: 400; } }
     .form-control { margin-top: 2px; }
     .btn { margin: 0; flex: 0 0 auto; }
   }
   .reserve-new { margin: 8px 0 0; }
   .roll-calib [hidden] { display: none !important; }
   .roll-calib { border-top: 1px dashed rgba($muted, 0.4); margin-top: 12px; padding-top: 10px; font-size: 13px;
-    p { margin-bottom: 8px; color: $muted; strong { color: $ink; } }
+    p { margin-bottom: 8px; color: var(--muted); strong { color: $ink; } }
     .roll-calib-run { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; .btn { margin: 0; } }
     .roll-calib-timer { font-weight: 700; color: $ink; }
   }
-  .reserve-stop { background: none; border: 0; padding: 0; margin-top: 6px; font-size: 12px; color: $muted; text-decoration: underline; cursor: pointer; }
+  .reserve-stop { background: none; border: 0; padding: 0; margin-top: 6px; font-size: 12px; color: var(--muted); text-decoration: underline; cursor: pointer; }
   &.is-low { background: rgba($coral, 0.12); .progress-bar { background: $coral !important; } > small { color: $coral-dark; font-weight: 700; } }
 }
 // Santé du Pi (Monitoring)
 .pi-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 10px; }
 .pi-health-item {
   display: flex; gap: 12px; align-items: center; border-radius: 12px; padding: 12px 14px; background: rgba($seaweed, 0.12);
-  > .fa { font-size: 26px; color: $seaweed; width: 28px; text-align: center; }
+  > .fa { font-size: 26px; color: var(--ok); width: 28px; text-align: center; }
   strong { display: block; font-family: $font-title; color: $ink; }
-  span { color: $muted; font-size: 13px; }
+  span { color: var(--muted); font-size: 13px; }
   &.is-alert { background: rgba($coral, 0.14); > .fa { color: $coral; } span { color: $coral-dark; font-weight: 700; } }
-  &.is-unknown { background: rgba($muted, 0.12); > .fa { color: $muted; } }
+  &.is-unknown { background: rgba($muted, 0.12); > .fa { color: var(--muted); } }
 }
+.sensor-default { display: block; margin-top: 3px; color: var(--muted); }
 // module 8 relais du boîtier (page Relais)
-.board-relays { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.board-relays { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 10px; }
 .board-relay {
   display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 10px 12px; background: rgba($lagoon, 0.07);
   .board-relay-k { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; background: $ocean; color: #fff; display: flex; align-items: center; justify-content: center; font-family: $font-title; font-weight: 700; font-size: 16px; }
-  .board-relay-body { flex: 1 1 auto; min-width: 0; strong { display: block; font-family: $font-title; color: $ink; } span { display: block; font-size: 12px; color: $muted; } }
+  .board-relay-body { flex: 1 1 auto; min-width: 0; strong { display: block; font-family: $font-title; color: $ink; } span { display: block; font-size: 12px; color: var(--muted); } }
   .board-relay-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 }
 .board-relay-state {
-  border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: rgba($muted, 0.15); color: $muted;
-  &.is-off { background: rgba($seaweed, 0.15); color: $seaweed; }
+  border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: rgba($muted, 0.15); color: var(--muted);
+  &.is-off { background: rgba($seaweed, 0.15); color: var(--ok); }
   &.is-on { background: $anemone; color: #fff; }
 }
-.board-relay-result { margin: 10px 0 0; min-height: 1.4em; font-weight: 700; &.is-ok { color: $seaweed; } &.is-error { color: $coral-dark; } }
+.board-relay-result { margin: 10px 0 0; min-height: 1.4em; font-weight: 700; &.is-ok { color: var(--ok); } &.is-error { color: $coral-dark; } }
 // alimentation en direct (relue chaque seconde)
 .power-live { border: 1px solid rgba($muted, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
 .power-live-state {
   display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 6px 16px; font-family: $font-title; font-size: 17px; font-weight: 700;
-  background: rgba($muted, 0.12); color: $muted;
-  &.is-ok { background: rgba($seaweed, 0.14); color: $seaweed; }
+  background: rgba($muted, 0.12); color: var(--muted);
+  &.is-ok { background: rgba($seaweed, 0.14); color: var(--ok); }
   &.is-alert { background: $coral; color: #fff; animation: power-pulse 1s ease-in-out infinite alternate; }
 }
 @keyframes power-pulse { to { background: $coral-dark; } }
 @media (prefers-reduced-motion: reduce) { .power-live-state.is-alert { animation: none; } }
 .power-live-stats {
-  display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 8px; font-size: 13px; color: $muted;
+  display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 8px; font-size: 13px; color: var(--muted);
   strong { font-family: $font-title; font-size: 16px; color: $ink; margin-left: 4px; }
 }
 .power-live-strip {
@@ -2710,7 +2711,7 @@ html[data-theme="dark"] {
   i.uv { background: $coral; }
   i.err { background: rgba($muted, 0.5); }
 }
-.power-live-legend { margin: 6px 0 0; font-size: 12px; color: $muted; }
+.power-live-legend { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .power-live-strip.is-hour { margin-top: 10px; gap: 2px; }
 html[data-theme=dark] {
   .reserve { background: rgba(255, 255, 255, 0.05); &.is-low { background: rgba($coral, 0.16); } }
@@ -2732,13 +2733,14 @@ html[data-theme=dark] {
 }
 .gx-head { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
 .gx-head h3 { font-family: $font-title; font-size: 18px; color: $ink; margin: 0 0 6px; }
-.gx-detail { color: $muted; margin: 6px 0 0; font-size: 13px; }
+.gx-detail { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
 .gx-face { flex: 0 0 110px; width: 110px; height: 110px; }
 .gx-nut { fill: #CED4DA; stroke: #868E96; stroke-width: 1.5; }
 .gx-ring { fill: #E9ECEF; stroke: #ADB5BD; stroke-width: 2; }
 .gx-insulator { fill: #343A40; }
 .gx-key { fill: #E9ECEF; }
-.gx-num { font-size: 9px; font-weight: 800; fill: #fff; font-family: $font; }
+.gx-num { font-size: 9px; font-weight: 800; fill: #fff; font-family: $font; &.is-free { fill: #5C7080; } } // broche libre : fond blanc
+.gx-dot.is-num.is-free { color: #5C7080; }
 .gx-badge {
   display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; margin: 0 4px 2px 0;
   background: rgba($lagoon, 0.12); color: $ocean;
@@ -2758,7 +2760,7 @@ html[data-theme=dark] {
     tr { display: grid; grid-template-columns: 32px minmax(0, 1fr); padding: 7px 0; border-top: 1px dashed rgba($lagoon, 0.25); }
     td { display: block; border: 0 !important; padding: 0 !important; grid-column: 2; overflow-wrap: anywhere; }
     td:first-child { grid-column: 1; grid-row: 1 / span 3; }
-    td[data-side]::before { content: attr(data-side) " : "; color: $muted; }
+    td[data-side]::before { content: attr(data-side) " : "; color: var(--muted); }
   }
 }
 html[data-theme="dark"] {
@@ -2869,8 +2871,18 @@ html[data-theme="dark"] {
 }
 // thème sombre : schémas sur fond clair (fils noirs et légendes illisibles sur le bleu nuit)
 html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
+// petits textes gris et verts : éclaircis en thème sombre (utiliser var(--muted) et var(--ok), pas $muted / $seaweed, pour un texte)
+:root { --muted: #{$muted}; --ok: #{$seaweed}; }
+html[data-theme="dark"] {
+  --muted: #{$d-muted}; --ok: #4FCDB8;
+  .feed-mode-form > strong { color: $d-text; }
+  .log-body [style*="green"] { color: var(--ok) !important; }
+  .log-body [style*="red"] { color: #FF8A80 !important; }
+}
+// « Trop bas » : bleu éclairci, illisible sinon sur le bleu nuit
+html[data-theme="dark"] .water-card.is-low { --state: #8EBBF0; --state-soft: #{rgba(#8EBBF0, 0.18)}; }
 
-// === Téléphone (≤ 767 px, contrôlé en 402 px : iPhone 17 Pro) ============================================
+// === Téléphone (≤ 767 px, contrôlé en 360 px et en 402 px : iPhone 17 Pro) ============================================
 // Tout écran tactile (téléphone à l'horizontale compris) : sous 16 px, Safari zoome sur la page dès qu'on touche un champ.
 @media (max-width: 767px), (pointer: coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea, .form-control { font-size: 16px !important; }
@@ -2889,6 +2901,13 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
   .reef-off:not([hidden]) + .reef-led { margin-right: 0; }
   .reef-off:not([hidden]) ~ .reef-clock { margin-left: 0; padding: 0 12px; }
   @media (max-width: 389px) { .top_nav nav:has(.reef-off:not([hidden])) .reef-brand-mobile { font-size: 0 !important; } }
+
+  // menu ouvert (☰) : par-dessus la page, voile cliquable à côté (app.js)
+  .nav-sm {
+    .container.body .right_col, .main_container .top_nav, footer, .footer { margin-left: 0; }
+    .container.body .col-md-3.left_col.menu_fixed { box-shadow: 6px 0 24px rgba(0, 0, 0, 0.35); }
+    .main_container::after { content: ""; position: fixed; inset: 0; z-index: 9998; background: rgba($abyss, 0.45); }
+  }
 
   // titres entiers, sur plusieurs lignes si besoin
   .x_title h2 { width: auto !important; max-width: 100%; white-space: normal; overflow: visible; line-height: 1.25; }
@@ -2917,7 +2936,7 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
     }
     > tbody > tr > td { border: 0 !important; background: none !important; }
     > tbody > tr > td:empty { display: none; }
-    td[data-label]::before { content: attr(data-label); color: $muted; font-weight: 600; font-size: 12px; }
+    td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; font-size: 12px; }
   }
   .m-cards {
     > tbody > tr { display: block; }
@@ -2947,7 +2966,14 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
 
   // cartes pompes doseuses / nourrisseurs : jamais plus larges que l'écran
   .dose-card-grid, .ha-grid { grid-template-columns: minmax(0, 1fr); > * { min-width: 0; } }
-  .dose-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dose-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); &:has(.dose-enabled) { grid-template-columns: minmax(0, 1fr) auto; } }
+  // « 25 minutes » entier dans son champ
+  .input-with-info { gap: 6px; .form-control { padding-left: 8px; padding-right: 8px; } }
+  // journaux : numéro et date sur une ligne, texte dessous
+  .log-id { color: var(--muted); &::before { content: "n° "; } }
+  .log-subject { font-weight: 700; }
+  .m-list td { overflow-wrap: anywhere; }
+  #datatable-eau .action_grid { margin-left: auto; .btn { margin: 0; padding: 6px 10px; } i { margin: 0; } span { display: none; } }
   .dose-manual .input-group { width: 100%; .form-control { flex: 1; width: auto; min-width: 0; } margin-bottom: 0; .btn { height: 38px; } }
   .feed-today-form .btn, .form-timer button.btn-default { width: 100%; }
   .pause-pop-wrap { display: block; }
@@ -2969,7 +2995,7 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
       padding: 10px 0; border-bottom: 1px dashed rgba($lagoon, 0.3);
       td { display: block; width: auto !important; padding: 0 !important; border: 0 !important; }
       td input.form-control { min-width: 0 !important; width: 100%; height: 38px; }
-      td:nth-child(2) { display: flex; align-items: center; gap: 6px; &::after { content: "ml"; color: $muted; font-size: 12px; } }
+      td:nth-child(2) { display: flex; align-items: center; gap: 6px; &::after { content: "ml"; color: var(--muted); font-size: 12px; } }
       td:nth-child(2) input.form-control { width: 60px; }
       td.dose-days { grid-row: 2; grid-column: 1 / -1; display: flex; justify-content: space-between; }
       input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
@@ -2988,7 +3014,7 @@ html[data-theme="dark"] .relay-diagram { background: #F4FBFE; }
   .strip-gpio { white-space: normal; }
   // grands schémas : lisibles seulement en grand, on les fait glisser
   .relay-diagram-scroll, .gpio-scroll {
-    &::before { content: "↔ glisser pour voir tout le schéma"; position: sticky; left: 0; display: inline-block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: $muted; }
+    &::before { content: "↔ glisser pour voir tout le schéma"; position: sticky; left: 0; display: inline-block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
   }
 }
 html[data-theme="dark"] {

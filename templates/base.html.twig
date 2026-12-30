@@ -11,8 +11,8 @@
 </head>
 <body class="nav-md">
 <script>
-    // menu latéral réduit/déplié : préférence mémorisée dans le navigateur
-    try { if ((localStorage.getItem('myreefpi-nav') || localStorage.getItem('aqua-nav')) === 'sm') { document.body.className = 'nav-sm'; } } catch (e) {}
+    // menu latéral réduit/déplié : préférence mémorisée dans le navigateur (toujours fermé à l'arrivée sur téléphone)
+    try { if (!matchMedia('(max-width: 767px)').matches && (localStorage.getItem('myreefpi-nav') || localStorage.getItem('aqua-nav')) === 'sm') { document.body.className = 'nav-sm'; } } catch (e) {}
 </script>
 {{ include('_partials/reef_decor.html.twig') }}
 <div class="loading-mask" aria-live="polite">
@@ -36,7 +36,7 @@
     </div>
 </div>
 <div class="footer">
-    v4.2.1 - Copyright © 2027
+    v4.3.0 - Copyright © 2027
 </div>
 {% block javascripts %}{% endblock %}
 </body>
