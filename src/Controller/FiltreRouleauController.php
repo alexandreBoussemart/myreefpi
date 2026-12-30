@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Page Filtre à rouleau : état, modèle 3D, réglages, schéma de branchement et historique des avances. */
+/** Page Filtre à rouleau : état, réglages, schéma de branchement et historique des avances. */
 #[Route('/filtre-rouleau')]
 final class FiltreRouleauController extends AbstractController
 {

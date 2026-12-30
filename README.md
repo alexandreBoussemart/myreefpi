@@ -59,7 +59,7 @@ Deux nourrisseurs (poissons et coraux). Avant chaque repas, le brassage est coup
 
 ### Filtre à rouleau
 
-Le papier avance quand le niveau monte, et on suit le rouleau restant. Le modèle 3D interactif est celui des pièces imprimées.
+Le papier avance quand le niveau monte, et on suit le rouleau restant.
 
 ![Filtre à rouleau](captures/09-filtre-rouleau.jpg)
 
@@ -121,7 +121,7 @@ flowchart LR
 
 - **Un seul processus touche aux broches** : le service GPIO, en Python. Il garde l'état des relais et coupe tout seul les appareils 12 V qui ne sont plus confirmés (watchdog). Toute la logique métier est en PHP.
 - **Un planificateur unique** remplace la crontab. Les fréquences se règlent depuis l'appli, et il se relance s'il se fige.
-- **Stack** : Symfony 7.4 · PHP 8.5 · MariaDB · Doctrine DBAL · Twig · JavaScript natif · Chart.js · three.js · Python 3.13 · Docker.
+- **Stack** : Symfony 7.4 · PHP 8.5 · MariaDB · Doctrine DBAL · Twig · JavaScript natif · Chart.js · Python 3.13 · Docker.
 - **Qualité** : CI GitHub à chaque push. Elle lance PHPUnit (200+ tests), PHPStan niveau 8, les lints Symfony, les tests du service GPIO et un test de bout en bout dans Docker.
 - **Sécurité** :
   - connexion obligatoire, avec blocage après 5 essais ratés ;

@@ -21,7 +21,7 @@ class FilterRoller
 
     /** durée maximale d'un calibrage (s) ; confirmation manquée au-delà de LOST_SECONDS ⇒ calibrage à refaire */
     public const MAX_CALIBRATION_SECONDS = 60.0;
-    /** marche manuelle (boutons Start / Stop sous le modèle 3D) : même mécanisme, durée maximale */
+    /** marche manuelle (boutons Start / Stop) : même mécanisme, durée maximale */
     public const MAX_MANUAL_SECONDS = 120.0;
     public const LOST_SECONDS = 2.5;
 

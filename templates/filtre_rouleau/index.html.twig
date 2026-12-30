@@ -6,41 +6,15 @@
 
 {% block body %}
     <div class="row first-bloc">
-        <div class="col-md-7 col-sm-12 col-xs-12">
-            <div class="x_panel roller-hero">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="x_panel">
                 <div class="x_title">
                     <h2><i class="fa fa-film"></i> Filtre à rouleau <small>papier filtrant avancé automatiquement quand le niveau d'eau monte</small></h2>
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content2">
-                    <div class="roller-3d" id="roller-3d" data-model="{{ asset('build/models/filtre-rouleau.glb') }}" data-fallback="{{ asset('build/img/filtre-rouleau.png') }}" role="img"
-                         aria-label="Modèle 3D du filtre à rouleau : rouleau de papier neuf, rouleau récepteur, corps du filtre et moteur">
-                        <p class="roller-3d-status">Chargement du modèle 3D…</p>
-                    </div>
-                    <ul class="roller-legend">
-                        <li><span style="background:#2A2C31"></span>Bac en V et supports</li>
-                        <li><span style="background:#D7261E"></span>Flasques, moteur, fixations</li>
-                        <li><span style="background:#F7F7F2"></span>Papier propre</li>
-                        <li><span style="background:#C9B089"></span>Papier usagé</li>
-                        <li><span style="background:#B0C4DE"></span>Tuyaux d'arrivée</li>
-                        <li class="roller-hint"><i class="fa fa-hand-pointer-o"></i> glisser pour tourner, molette pour zoomer</li>
-                    </ul>
-                    {# marche manuelle : Start / Stop (confirmation chaque seconde, watchdog du moteur de 3 s) #}
-                    <div class="roller-manual" data-url="{{ path('filtre_rouleau_calib_step', {step: 'start'}) }}">
-                        <strong><i class="fa fa-hand-paper-o"></i> Marche manuelle</strong>
-                        <button type="button" class="btn btn-success roller-manual-start"><i class="fa fa-play"></i> Start</button>
-                        <button type="button" class="btn btn-danger roller-manual-stop" disabled><i class="fa fa-stop"></i> Stop</button>
-                        <span class="roller-manual-timer" aria-live="polite"></span>
-                        <small>Le moteur tourne jusqu'à Stop ({{ manual_max|number_format(0) }} s max.) ; il s'arrête tout seul si la page se ferme.</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-5 col-sm-12 col-xs-12">
-            <div class="x_panel">
-                <div class="x_title"><h2><i class="fa fa-heartbeat"></i> État</h2><div class="clearfix"></div></div>
-                <div class="x_content2">
+                    <div class="roller-grid">
+                    <div>
                     <div class="roller-state is-{{ state.error ?? false ? 'error' : (advancing ? 'busy' : 'ok') }}" data-live="etat">
                         <i class="fa {{ state.error ?? false ? 'fa-exclamation-triangle' : (advancing ? 'fa-refresh' : 'fa-check') }}"></i>
                         <div>
@@ -62,6 +36,21 @@
                         <dt>Dernière avance</dt>
                         <dd>{{ history ? history[0].created_at|date_fr : 'aucune' }}</dd>
                     </dl>
+                    <form method="post" action="{{ path('filtre_rouleau_advance') }}" data-loader="Avance du papier en cours…">
+                        {{ include('_partials/csrf.html.twig') }}
+                        <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Faire avancer le papier pendant {{ duration_txt }} s ?')">
+                            <i class="fa fa-forward"></i> Avancer le papier maintenant ({{ duration_txt }} s)
+                        </button>
+                    </form>
+                    {# marche manuelle : Start / Stop (confirmation chaque seconde, watchdog du moteur de 3 s) #}
+                    <div class="roller-manual" data-url="{{ path('filtre_rouleau_calib_step', {step: 'start'}) }}">
+                        <strong><i class="fa fa-hand-paper-o"></i> Marche manuelle</strong>
+                        <button type="button" class="btn btn-success roller-manual-start"><i class="fa fa-play"></i> Start</button>
+                        <button type="button" class="btn btn-danger roller-manual-stop" disabled><i class="fa fa-stop"></i> Stop</button>
+                        <span class="roller-manual-timer" aria-live="polite"></span>
+                        <small>Le moteur tourne jusqu'à Stop ({{ manual_max|number_format(0) }} s max.) ; il s'arrête tout seul si la page se ferme.</small>
+                    </div>
+                    </div>
                     {% set r = roll %}
                     <div class="reserve{{ r.low ? ' is-low' }}" data-live-attrs="reserve">
                         <div style="display: contents" data-live="rouleau">
@@ -107,12 +96,7 @@
                             </form>
                         </div>
                     </div>
-                    <form method="post" action="{{ path('filtre_rouleau_advance') }}" data-loader="Avance du papier en cours…">
-                        {{ include('_partials/csrf.html.twig') }}
-                        <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Faire avancer le papier pendant {{ duration_txt }} s ?')">
-                            <i class="fa fa-forward"></i> Avancer le papier maintenant ({{ duration_txt }} s)
-                        </button>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -224,7 +208,7 @@
                 }
             });
         })();
-        // Marche manuelle du moteur (sous le modèle 3D) : Start / Stop
+        // Marche manuelle du moteur : Start / Stop
         (function () {
             var box = document.querySelector('.roller-manual');
             if (!box) { return; }
@@ -239,8 +223,4 @@
         })();
         });
     </script>
-    <script type="importmap">
-        {"imports": {"three": "{{ asset('build/js/vendor/three-0.188/three.module.min.js') }}"}}
-    </script>
-    <script type="module" src="{{ asset('build/js/filtre-rouleau-3d.js') }}"></script>
 {% endblock %}

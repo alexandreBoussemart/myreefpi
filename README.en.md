@@ -59,7 +59,7 @@ Two feeders (fish and corals). Before each meal the circulation pumps are switch
 
 ### Roller filter
 
-The paper advances when the water level rises, and the remaining roll is tracked. The interactive 3D model is the one of the printed parts.
+The paper advances when the water level rises, and the remaining roll is tracked.
 
 ![Roller filter](captures/09-filtre-rouleau.jpg)
 
@@ -121,7 +121,7 @@ flowchart LR
 
 - **A single process touches the pins**: the GPIO service, in Python. It keeps the relay states and switches off on its own any 12 V device that is no longer confirmed (watchdog). All the business logic is in PHP.
 - **A single scheduler** replaces the crontab. Frequencies are set from the app, and it restarts itself if it hangs.
-- **Stack**: Symfony 7.4 · PHP 8.5 · MariaDB · Doctrine DBAL · Twig · vanilla JavaScript · Chart.js · three.js · Python 3.13 · Docker.
+- **Stack**: Symfony 7.4 · PHP 8.5 · MariaDB · Doctrine DBAL · Twig · vanilla JavaScript · Chart.js · Python 3.13 · Docker.
 - **Quality**: GitHub CI on every push. It runs PHPUnit (200+ tests), PHPStan level 8, the Symfony linters, the GPIO service tests and an end-to-end test in Docker.
 - **Security**:
   - login required, locked after 5 failed attempts;

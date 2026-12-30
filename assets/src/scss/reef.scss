@@ -1262,16 +1262,9 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 .config-section-actions { display: flex; justify-content: flex-end; padding-top: 6px; border-top: 1px dashed rgba($lagoon, 0.25); margin-top: 6px; .btn { margin: 0; } }
 
 // --- Page Filtre à rouleau ----------------------------------------------------------------------
-.roller-3d {
-  position: relative;
-  height: 380px;
-  border-radius: 14px;
-  background: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #E3F4FA 55%, #CAE9F3 100%);
-  overflow: hidden;
-  canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
-}
-.roller-3d-fallback { width: 100%; height: 100%; object-fit: contain; }
-.roller-3d-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: $muted; margin: 0; }
+// état et commandes à gauche, rouleau de papier à droite
+.roller-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 28px; align-items: start; }
+@media (min-width: 992px) { .roller-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .roller-manual {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; padding: 10px 12px;
   border-radius: 12px; background: rgba($lagoon, 0.07);
@@ -1282,12 +1275,6 @@ body.login .reef-decor .shrimp { bottom: 18px; }
 }
 html[data-theme="dark"] .roller-manual { background: rgba(255, 255, 255, 0.05); > strong { color: $aqua; } .roller-manual-timer { color: #DCEFF8; } }
 .roll-calib-timer { font-variant-numeric: tabular-nums; }
-.roller-legend {
-  list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: $muted;
-  li { display: flex; align-items: center; gap: 6px; }
-  span { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba($deep, 0.2); }
-  .roller-hint { margin-left: auto; }
-}
 .roller-state {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
   .fa { font-size: 24px; }

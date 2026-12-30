@@ -4,7 +4,7 @@ Documentation complète, page par page, et guide technique. Présentation et cap
 
 Application de supervision et de pilotage d'un aquarium récifal (150 L) sur Raspberry Pi 4 : capteurs, prises sur relais, osmolateur, écumeur, pompes doseuses Balling, deux nourrisseurs (poissons et coraux), filtre à rouleau, alertes mail et iPhone, commande vocale « Ok Google ». Version **4.2.1**.
 
-**Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · three.js · Docker.
+**Stack** : Symfony 7.4 · PHP 8.5 · MariaDB 11.8 · Doctrine DBAL · Twig · JavaScript natif (sans jQuery) · Python 3.13 (service GPIO) · Chart.js · Docker.
 
 ## Fonctionnalités
 
@@ -64,7 +64,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - Le flotteur déclenche l'avance du papier quand le niveau reste haut **20 s d'affilée** (réglable, pas d'avance sur une vague), durée d'avance réglable (5 s par défaut). Après 3 avances sans retour au niveau normal : erreur (rouleau vide ou bloqué).
 - Bouton « Avancer maintenant », réglages, historique (branchement : page Câblage).
 - **Rouleau de papier** : longueur du rouleau (28 m par défaut) et longueur d'une avance (cm), bouton « Rouleau neuf posé » ; chaque seconde de moteur est comptée. Jauge des mètres restants, jours restants d'après les 7 derniers jours, alerte quand il reste 3 jours ou 10 %.
-- **Marche manuelle** : boutons Start / Stop sous le modèle 3D (2 min max., moteur coupé tout seul si la page se ferme).
+- **Marche manuelle** : boutons Start / Stop (2 min max., moteur coupé tout seul si la page se ferme).
 - **Calibrer une avance** : Start fait tourner le moteur (chrono au dixième de seconde), Stop l'arrête (60 s max.), on saisit le papier sorti en cm : la durée de marche devient la **durée d'avance** (au dixième de seconde) et la vitesse du papier en est déduite.
 - **Modèle 3D** interactif du filtre replié en V (bac en V, rouleaux de papier propre et usagé, moteur, fixation sur la vitre, tuyaux d'arrivée), avec les boutons de marche manuelle en dessous.
 
@@ -184,7 +184,7 @@ src/
   Scheduler/     planificateur unique (remplace la crontab)
   Service/       sondes, relais, pauses, dosage, nourrissage, conseils Balling, évaporation, graphiques, sauvegarde…
 templates/       vues Twig
-public/build/    CSS compilée, app.js (script commun), graphiques, modèle 3D
+public/build/    CSS compilée, app.js (script commun), graphiques
 scripts/         service GPIO permanent (Python)
 migrations/      migrations SQL (appliquées par app:db:migrate)
 assets/src/scss/ base.scss (socle) + reef.scss (thème « Récif », mode sombre) → public/build/css
