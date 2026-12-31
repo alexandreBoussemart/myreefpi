@@ -5,7 +5,7 @@
 // vitre et arrive dans la boîte ; le câble du Raspberry sort par-dessous (l'eau qui coulerait dessus s'éloigne).
 //
 // Version à coller (pince = false, capteur de trop-plein du refuge) : même boîte et même couvercle sans la patte, dos plat
-// rainuré collé au silicone sur la paroi, fil du capteur par le dessus.
+// rainuré collé au silicone sur la paroi, fil du capteur par le dessus ou par le côté opposé au couvercle (fil_cote).
 //
 // Rendu des STL : make impression-3d → reserve/stl/
 // piece = "boite" (imprimée sur le côté, ouverture en haut) | "couvercle" | "tout" (posée sur la vitre).
@@ -13,6 +13,7 @@
 
 piece = "tout";
 pince = true;           // false = à coller, sans pince
+fil_cote = false;       // à coller : true = fil du capteur par le côté opposé au couvercle, false = par le dessus
 $fn = 64;
 noir  = "#2A2A2A";
 rouge = "#C81E1E";
@@ -92,8 +93,12 @@ module boite() difference() {
         translate([trous_x, t + 1, fil_z]) rotate([90, 0, 0]) goutte(d_fil, 50);
         translate([trous_x, -fente - patte[0] - 0.01, fil_z]) rotate([-90, 0, 0]) cylinder(d1 = d_fil + 1.2, d2 = d_fil, h = 0.6);
     } else {
-        // à coller : fil du capteur par le dessus, rainures du dos pour le silicone
-        translate([trous_x, t + cavite[1] / 2, cav_haut - 1]) goutte(d_fil, t + 2);
+        // à coller : fil du capteur par le dessus ou par le côté, rainures du dos pour le silicone
+        if (fil_cote) translate([0, t + cavite[1] / 2, cav_haut - 1.5 - d_fil / 2]) rotate([0, 90, 0]) {
+            translate([0, 0, -1]) cylinder(d = d_fil, h = t + 2);
+            translate([0, 0, -0.01]) cylinder(d1 = d_fil + 1, d2 = d_fil, h = 0.5);
+        }
+        else translate([trous_x, t + cavite[1] / 2, cav_haut - 1]) goutte(d_fil, t + 2);
         for (i = [-1.5 : 1 : 1.5]) translate([2, -0.01, (haut + bas) / 2 + i * 5 - rainure[0] / 2])
             cube([corps_l - 4, rainure[1], rainure[0]]);
     }

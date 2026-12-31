@@ -201,9 +201,11 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 ## Journal des échanges
 
 - **2026-12-31** — **Boîtier du capteur de l'écumeur** (`impression-3d/ecumeur/`, demande de l'utilisateur : au plus petit, collé sur l'écumeur, trou de 3 mm
-  pour le câble du capteur, embase GX-12 sur le couvercle) : 20 × 20 × 27, dos rainuré, prise vers le bas, couvercle clipsé, sans support.
+  pour le câble du capteur, embase GX-12 sur le couvercle) : 20 × 20 × 19, collé à plat sur une surface horizontale, câble par un côté, prise sur le dessus,
+  couvercle clipsé, sans support. Version refuge (dos collé à la paroi, prise vers le haut, câble de 2 mm par le côté) : la boîte de soudure sans prise
+  (`reserve/boite.scad`) est trop petite pour une GX-12. Embase GX-12 : 14,1 mm derrière la collerette (plans Olimex et Nikom). Première version collée au mur (27 de haut) : `git show ba435e7`.
 - **2026-12-31** — **Boîte des soudures du flotteur de la réserve** (`impression-3d/reserve/boite.scad`, demande de l'utilisateur : au plus petit, boîte +
-  support d'un seul bloc sur la vitre, trous 2 mm et 4 mm, petit couvercle ; un STL pour vitre de 4 mm, un pour 5 mm, un sans pince à coller sur le refuge) : 14 × 20 × 27, couvercle clipsé sur le côté, sans support.
+  support d'un seul bloc sur la vitre, trous 2 mm et 4 mm, petit couvercle ; un STL pour vitre de 4 mm, un pour 5 mm, un sans pince à coller sur le refuge, fil du capteur par le dessus ou par le côté) : 14 × 20 × 27, couvercle clipsé sur le côté, sans support.
 - **2026-12-31** — **Support du flotteur de la réserve d'eau** (`impression-3d/reserve/`, demande de l'utilisateur : équerre avec un trou, collée
   au silicone, arrondis soignés) : 36 × 48 × 38, dos plat rainuré, tablette percée M10 ; une seule pièce, sans support. Première version en coquille Saint-Jacques refusée
   (« plus simple ») : pour une pièce « belle », des arrondis et des congés, pas de décor ajouté.
