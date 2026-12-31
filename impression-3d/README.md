@@ -21,6 +21,7 @@ Toutes les pièces à imprimer de l'installation. Chaque dossier a la même orga
 | [`osmolateur/`](osmolateur/README.md) | support réglable des 2 flotteurs de l'osmolateur, sur la vitre de la décante |
 | [`sondes-temperature/`](sondes-temperature/README.md) | supports des sondes DS18B20 : eau (décante) et air (vitre du fond) |
 | [`reserve/`](reserve/README.md) | équerre pour le flotteur de la réserve d'eau osmosée, collée au silicone, et petite boîte des soudures à cheval sur la vitre de 4 ou 5 mm (ou à coller, pour le capteur du refuge) |
+| [`ecumeur/`](ecumeur/README.md) | petit boîtier du capteur de l'écumeur, collé au silicone : câble de 3 mm par le dessus, embase GX-12 dans le couvercle clipsé |
 | [`refuge/`](refuge/README.md) | couvercle du refuge : corps et 4 pieds d'angle vissés, éclairage LED sous un plexi tenu par un cadre vissé, ventilateur 60 × 60 sous un capot-grille, boîtier de soudure à embase GX-12, décor gravé |
 
 Règles communes :

@@ -109,7 +109,7 @@ css-watch: ## Recompile le SCSS à chaque modification
 notices: ## PDF des notices depuis le code (fiche de soudure + plan des broches, guide de perçage, notice de montage v2) : scripts/tools/pdf/build.sh (conteneur web démarré, Chrome)
 	scripts/tools/pdf/build.sh
 
-impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-myreefpi, boitier-myreefpi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, reserve, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
+impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (impression-3d/boitier-myreefpi, boitier-myreefpi-v2, roller-filter-triangle, feeder, osmolateur, sondes-temperature, reserve, ecumeur, refuge) + ensemble monté (stl/assemblage.stl / .3mf)
 	@mkdir -p impression-3d/boitier-myreefpi/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/boitier-myreefpi openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$2\"" -o "stl/$$3" $$1.scad || exit 1; }; \
@@ -182,6 +182,13 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl reserve.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf reserve.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/reserve/stl/assemblage.3mf
+	@mkdir -p impression-3d/ecumeur/stl
+	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/ecumeur openscad/openscad:dev sh -c '\
+	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" boite.scad || exit 1; }; \
+	  r boite "1. Boite capteur ecumeur noir.stl"; r couvercle "2. Couvercle capteur ecumeur rouge.stl"; \
+	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl boite.scad && \
+	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf boite.scad'
+	python3 -I scripts/tools/3mf_opaque.py impression-3d/ecumeur/stl/assemblage.3mf
 	@mkdir -p impression-3d/refuge/stl
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/refuge openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" -o "stl/$$2" couvercle-refuge.scad || exit 1; }; \
