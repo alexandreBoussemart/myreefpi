@@ -1,5 +1,5 @@
 // Petite boîte des soudures du flotteur de la réserve d'eau : boîte et pince d'un seul bloc, à cheval sur la vitre de
-// 5 mm, avec un couvercle qui se clipse sur le côté.
+// 4 ou 5 mm (un STL pour chacune), avec un couvercle qui se clipse sur le côté.
 //
 // La boîte pend côté extérieur (au sec), la patte passe côté eau. Le fil du capteur entre par un tunnel au-dessus de la
 // vitre et arrive dans la boîte ; le câble du Raspberry sort par-dessous (l'eau qui coulerait dessus s'éloigne).
@@ -14,7 +14,7 @@ noir  = "#2A2A2A";
 rouge = "#C81E1E";
 
 /* [Vitre et câbles] */
-vitre = 5;
+vitre = 5;              // 4 ou 5
 jeu_vitre = 0.3;
 fil_capteur = 2;
 cable_pi = 4;
