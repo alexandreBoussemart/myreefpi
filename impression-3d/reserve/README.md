@@ -6,7 +6,7 @@ Source paramétrable : `reserve.scad`.
 
 ![Pièce posée sur la vitre](apercu.png)
 
-**Boîte des soudures** (`boite.scad`) : boîte et pince d'un seul bloc, à cheval sur la vitre de **4 mm**, 14 × 19 × 27 mm avec son
+**Boîte des soudures** (`boite.scad`) : boîte et pince d'un seul bloc, à cheval sur la vitre de **5 mm**, 14 × 20 × 27 mm avec son
 couvercle clipsé. La boîte pend côté extérieur, au sec ; le fil du capteur (2 mm) entre par un tunnel au-dessus de la vitre, le
 câble du Raspberry (4 mm) sort par-dessous.
 
@@ -17,7 +17,7 @@ câble du Raspberry (4 mm) sort par-dessous.
 | Fichier (`stl/`) | Encombrement | Impression |
 |---|---|---|
 | `1. Support flotteur rouge.stl` | 36 × 48 × 38 | **dos sur le plateau** (déjà orienté), sans support ; PETG conseillé (pièce dans l'eau) |
-| `2. Boite soudures noir.stl` | 27 × 19 × 13 | sur le côté, ouverture en haut (déjà orientée), sans support |
+| `2. Boite soudures noir.stl` | 27 × 20 × 13 | sur le côté, ouverture en haut (déjà orientée), sans support |
 | `3. Couvercle soudures rouge.stl` | 27 × 12 × 5 | face extérieure sur le plateau, sans support |
 
 `assemblage.stl` / `.3mf` : support posé sur la vitre avec un flotteur schématique, **pas à imprimer**.
