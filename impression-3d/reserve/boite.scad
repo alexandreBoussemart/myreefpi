@@ -4,11 +4,15 @@
 // La boîte pend côté extérieur (au sec), la patte passe côté eau. Le fil du capteur entre par un tunnel au-dessus de la
 // vitre et arrive dans la boîte ; le câble du Raspberry sort par-dessous (l'eau qui coulerait dessus s'éloigne).
 //
+// Version à coller (pince = false, capteur de trop-plein du refuge) : même boîte et même couvercle sans la patte, dos plat
+// rainuré collé au silicone sur la paroi, fil du capteur par le dessus.
+//
 // Rendu des STL : make impression-3d → reserve/stl/
 // piece = "boite" (imprimée sur le côté, ouverture en haut) | "couvercle" | "tout" (posée sur la vitre).
 // Repère : x en largeur (couvercle en x+), y vers l'extérieur (vitre de y = -fente à 0), z = 0 sur le haut de la vitre.
 
 piece = "tout";
+pince = true;           // false = à coller, sans pince
 $fn = 64;
 noir  = "#2A2A2A";
 rouge = "#C81E1E";
@@ -27,6 +31,7 @@ patte = [2.4, 14];      // côté eau : épaisseur, longueur
 bosse = 0.5;            // serrage sur la vitre
 r_ext = 3;
 chanfrein = 0.6;
+rainure = [1.2, 0.6];   // dos à coller : largeur, profondeur
 
 /* [Couvercle] */
 cv_ep = 1.6;
@@ -80,11 +85,18 @@ module ergots(s) for (c = [0, 1]) translate([corps_l - 2.2, c ? t + cavite[1] - 
         polygon([[-s[1], 0], [s[1], 0], [0, s[1]]]);
 
 module boite() difference() {
-    doux(corps_l) profil();
+    doux(corps_l) if (pince) profil(); else contour_boite();
     translate([t, 0, 0]) en_x(corps_l) cavite_2d();
     // tunnel du fil du capteur, au-dessus de la vitre, entrée évasée côté eau
-    translate([trous_x, t + 1, fil_z]) rotate([90, 0, 0]) goutte(d_fil, 50);
-    translate([trous_x, -fente - patte[0] - 0.01, fil_z]) rotate([-90, 0, 0]) cylinder(d1 = d_fil + 1.2, d2 = d_fil, h = 0.6);
+    if (pince) {
+        translate([trous_x, t + 1, fil_z]) rotate([90, 0, 0]) goutte(d_fil, 50);
+        translate([trous_x, -fente - patte[0] - 0.01, fil_z]) rotate([-90, 0, 0]) cylinder(d1 = d_fil + 1.2, d2 = d_fil, h = 0.6);
+    } else {
+        // à coller : fil du capteur par le dessus, rainures du dos pour le silicone
+        translate([trous_x, t + cavite[1] / 2, cav_haut - 1]) goutte(d_fil, t + 2);
+        for (i = [-1.5 : 1 : 1.5]) translate([2, -0.01, (haut + bas) / 2 + i * 5 - rainure[0] / 2])
+            cube([corps_l - 4, rainure[1], rainure[0]]);
+    }
     // sortie du câble, sous la boîte
     translate([trous_x, t + cavite[1] / 2, bas - 1]) goutte(d_cable, t + 2);
     // creux des ergots du couvercle, encoche pour l'ouvrir à l'ongle

@@ -12,12 +12,18 @@ câble du Raspberry (4 mm) sort par-dessous.
 
 ![Boîte ouverte](apercu-boite.png)
 
+**Version à coller** (capteur de trop-plein du refuge) : la même boîte sans la pince, 14 × 12 × 27 mm, dos plat rainuré à coller au
+silicone sur la paroi extérieure ; le fil du capteur entre par le dessus. Même couvercle.
+
+![Boîte à coller](apercu-boite-a-coller.png)
+
 ## À imprimer
 
 | Fichier (`stl/`) | Encombrement | Impression |
 |---|---|---|
 | `1. Support flotteur rouge.stl` | 36 × 48 × 38 | **dos sur le plateau** (déjà orienté), sans support ; PETG conseillé (pièce dans l'eau) |
 | `2. Boite soudures - vitre 4 mm noir.stl` **ou** `… - vitre 5 mm noir.stl` | 27 × 20 × 13 | une seule, selon la vitre ; sur le côté, ouverture en haut (déjà orientée), sans support |
+| `2. Boite soudures - à coller noir.stl` | 27 × 12 × 13 | pour le refuge ; sur le côté, ouverture en haut (déjà orientée), sans support |
 | `3. Couvercle soudures rouge.stl` | 27 × 12 × 5 | face extérieure sur le plateau, sans support |
 
 `assemblage.stl` / `.3mf` : support posé sur la vitre avec un flotteur schématique, **pas à imprimer**.
@@ -40,6 +46,9 @@ Sens du contact : page **Capteurs** de l'appli.
 2. Souder hors de la boîte, une gaine thermorétractable par fil, soudures décalées l'une de l'autre, puis tout rentrer.
 3. Une goutte de silicone autour du câble de 4 mm pour qu'il ne tire pas sur les soudures. Clipser le couvercle (encoche au
    milieu du bord pour le rouvrir à l'ongle) et poser la boîte sur la vitre.
+
+Version à coller : la fixer d'abord (paroi sèche et dégraissée, silicone dans les rainures), souder ensuite, et mettre aussi une goutte
+de silicone autour du fil du capteur, en haut, pour que l'eau ne suive pas le fil jusqu'aux soudures.
 
 ## Réglages
 

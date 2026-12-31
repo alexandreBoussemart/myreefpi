@@ -178,7 +178,7 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/reserve openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$4 -o "stl/$$2" $$3.scad || exit 1; }; \
 	  r support "1. Support flotteur rouge.stl" reserve; \
-	  r boite "2. Boite soudures - vitre 4 mm noir.stl" boite "-Dvitre=4"; r boite "2. Boite soudures - vitre 5 mm noir.stl" boite "-Dvitre=5"; r couvercle "3. Couvercle soudures rouge.stl" boite; \
+	  r boite "2. Boite soudures - vitre 4 mm noir.stl" boite "-Dvitre=4"; r boite "2. Boite soudures - vitre 5 mm noir.stl" boite "-Dvitre=5"; r boite "2. Boite soudures - à coller noir.stl" boite "-Dpince=false"; r couvercle "3. Couvercle soudures rouge.stl" boite; \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl reserve.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf reserve.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/reserve/stl/assemblage.3mf
