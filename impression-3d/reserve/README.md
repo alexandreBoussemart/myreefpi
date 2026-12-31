@@ -1,4 +1,4 @@
-# Support du flotteur de la réserve d'eau osmosée
+# Flotteur de la réserve d'eau osmosée : support et boîte des soudures
 
 Équerre aux arêtes arrondies, collée au silicone contre la vitre de la réserve : la plaque est la surface à
 coller, la tablette percée porte le flotteur (capteur « cuve d'eau osmosée », le même que ceux de l'osmolateur).
@@ -6,15 +6,23 @@ Source paramétrable : `reserve.scad`.
 
 ![Pièce posée sur la vitre](apercu.png)
 
+**Boîte des soudures** (`boite.scad`) : boîte et pince d'un seul bloc, à cheval sur la vitre de **4 mm**, 14 × 19 × 27 mm avec son
+couvercle clipsé. La boîte pend côté extérieur, au sec ; le fil du capteur (2 mm) entre par un tunnel au-dessus de la vitre, le
+câble du Raspberry (4 mm) sort par-dessous.
+
+![Boîte ouverte](apercu-boite.png)
+
 ## À imprimer
 
 | Fichier (`stl/`) | Encombrement | Impression |
 |---|---|---|
 | `1. Support flotteur rouge.stl` | 36 × 48 × 38 | **dos sur le plateau** (déjà orienté), sans support ; PETG conseillé (pièce dans l'eau) |
+| `2. Boite soudures noir.stl` | 27 × 19 × 13 | sur le côté, ouverture en haut (déjà orientée), sans support |
+| `3. Couvercle soudures rouge.stl` | 27 × 12 × 5 | face extérieure sur le plateau, sans support |
 
-`assemblage.stl` / `.3mf` : pièce posée sur la vitre avec un flotteur schématique, **pas à imprimer**.
+`assemblage.stl` / `.3mf` : support posé sur la vitre avec un flotteur schématique, **pas à imprimer**.
 
-## Montage
+## Montage du support
 
 1. Visser le flotteur avant de coller : filetage vers le haut à travers la tablette (joint dessous), écrou plastique dessus.
 2. Choisir la hauteur : l'alerte « niveau bas » part quand l'eau descend à environ **3 cm sous la tablette** (estimation, à
@@ -25,7 +33,17 @@ Source paramétrable : `reserve.scad`.
 
 Sens du contact : page **Capteurs** de l'appli.
 
+## Montage de la boîte
+
+1. Enfiler le fil du capteur dans le trou côté eau et le câble du Raspberry par le trou du dessous, les faire ressortir par le
+   côté ouvert.
+2. Souder hors de la boîte, une gaine thermorétractable par fil, soudures décalées l'une de l'autre, puis tout rentrer.
+3. Une goutte de silicone autour du câble de 4 mm pour qu'il ne tire pas sur les soudures. Clipser le couvercle (encoche au
+   milieu du bord pour le rouvrir à l'ongle) et poser la boîte sur la vitre.
+
 ## Réglages
+
+En tête de `boite.scad` : `vitre`, `fil_capteur`, `cable_pi` (0,4 mm de jeu ajouté), `cavite` (place pour les soudures).
 
 En tête de `reserve.scad` : `filetage_d` (10,6 mm pour un filetage M10), `capteur_y` (distance entre l'axe du flotteur et la
 vitre, 20 mm), `l` et `h` (largeur et hauteur de la plaque).
