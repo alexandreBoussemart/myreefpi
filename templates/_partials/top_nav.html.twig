@@ -53,6 +53,10 @@
             <button type="button" class="reef-theme" id="reef-theme" title="Thème : automatique" aria-label="Thème : automatique (changer)">
                 <i class="fa fa-adjust" aria-hidden="true"></i>
             </button>
+            {# téléphone et appli installée sur l'écran d'accueil (pas de bouton de rechargement dans Safari plein écran) #}
+            <button type="button" class="reef-theme reef-refresh" id="reef-refresh" data-url="{{ path('urgency') }}" title="Actualiser la page" aria-label="Actualiser la page">
+                <i class="fa fa-refresh" aria-hidden="true"></i>
+            </button>
         </nav>
     </div>
 </div>

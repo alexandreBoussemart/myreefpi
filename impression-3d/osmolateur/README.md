@@ -30,6 +30,7 @@ coulisse en queue d'aronde et une goupille imprimée. Source paramétrable : `os
 | `2. Curseur capteur rouge - x2.stl` | curseur avec tablette du capteur (filetage M10) | 24 × 33 × 57 | **2 fois**, tablette sur le plateau, sans support |
 | `3. Goupilles rouge.stl` | 4 goupilles Ø 3,9 (2 + 2 de rechange) | 41 × 8 × 13,5 | tête sur le plateau |
 | `4. Capuchon des soudures rouge.stl` | ferme la cavité des soudures, poisson-clown gravé, rebord creux qui entre dans la cavité | 34 × 22 × 5 | dessus sur le plateau |
+| `5. Support tuyau noir.stl` | pince du tuyau d'arrivée d'eau (voir plus bas) | 18 × 21 × 68 | tête en bas, le dessus sur le plateau (déjà orienté), sans support |
 
 `assemblage.stl` / `.3mf` : ensemble monté sur la vitre (capteurs, vitre et eau schématiques), **pas à imprimer**.
 
@@ -42,6 +43,18 @@ coulisse en queue d'aronde et une goupille imprimée. Source paramétrable : `os
 4. Enfiler les fils sous les petits ponts, puis dans la fente sous le bloc. Faire les soudures dans la cavité, avec de
    la gaine thermorétractable, sortir le câble par le trou extérieur, puis remplir la cavité de silicone.
 5. Poser la pince sur la vitre.
+
+## Support du tuyau
+
+`tuyau.scad` : petite pince à part, à cheval sur la même vitre de 8 mm, avec un clip vertical côté eau pour le tuyau de **7 mm**
+(diamètre extérieur). Le tuyau s'enfonce de face et coulisse en forçant un peu.
+
+![Support du tuyau](apercu-tuyau.png)
+
+- **Bout du tuyau toujours au-dessus de l'eau**, plus haut que le niveau « trop haut » : plongé dedans, il peut siphonner une fois la
+  pompe arrêtée (la réserve se vide dans la décante, ou l'inverse).
+- Laisser une boucle large au-dessus de la vitre pour ne pas plier le tuyau ; ne pas le faire couler sur les flotteurs.
+- Réglages en tête du fichier : `vitre`, `tuyau`, `serrage` (trou 0,2 mm plus petit que le tuyau), `ouverture`.
 
 ## Réglage
 

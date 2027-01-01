@@ -32,6 +32,7 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **LED d'urgence virtuelle** : rouge pulsante en cas d'erreur, rouge fixe s'il y a une tâche, verte sinon, avec une bulle listant les raisons. Relue toutes les minutes.
 - **Horloge** avec soleil le jour, lune pendant l'éclairage du refuge.
 - **Thème** ◐ : Auto (suit l'iPhone ou le Mac) → Sombre → Clair, mémorisé.
+- **Actualiser** ⟳ (téléphone et appli de l'écran d'accueil, où Safari n'a pas de bouton) : recharge la page. Demande confirmation si des réglages modifiés ne sont pas enregistrés ; si MyReefPi ne répond pas, un message s'affiche et la page reste en place.
 
 ### Configuration (4 onglets)
 - **Fonctions** : surveillance de chaque équipement, pause de toutes les tâches automatiques (enregistrés dès qu'on les bascule).

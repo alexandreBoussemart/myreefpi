@@ -164,6 +164,7 @@ impression-3d: ## STL à imprimer, dans le sous-dossier stl/ de chaque pièce (i
 	docker run --rm -v "$(CURDIR)/impression-3d":/w -w /w/osmolateur openscad/openscad:dev sh -c '\
 	  r() { openscad --backend=manifold --export-format=binstl -D "piece=\"$$1\"" $$3 -o "stl/$$2" osmolateur.scad || exit 1; }; \
 	  r support "1. Support noir.stl"; r curseur "2. Curseur capteur rouge - x2.stl"; r goupille "3. Goupilles rouge.stl"; r capuchon "4. Capuchon des soudures rouge.stl"; \
+	  openscad --backend=manifold --export-format=binstl -D "piece=\"support\"" -o "stl/5. Support tuyau noir.stl" tuyau.scad && \
 	  openscad --backend=manifold --export-format=binstl -o stl/assemblage.stl osmolateur.scad && \
 	  openscad --backend=manifold --enable=lazy-union -o stl/assemblage.3mf osmolateur.scad'
 	python3 -I scripts/tools/3mf_opaque.py impression-3d/osmolateur/stl/assemblage.3mf

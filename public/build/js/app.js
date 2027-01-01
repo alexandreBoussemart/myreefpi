@@ -188,6 +188,24 @@
         });
     }
 
+    // ---- actualiser la page (téléphone, appli de l'écran d'accueil) ----
+    // Le Pi doit répondre avant de recharger : sinon l'appli resterait sur une page d'erreur, sans moyen d'en sortir.
+    on('click', '#reef-refresh', function () {
+        var btn = document.getElementById('reef-refresh');
+        if (document.querySelector('form.has-unsaved') && !window.confirm('Des réglages modifiés ne sont pas enregistrés. Actualiser quand même ?')) {
+            return;
+        }
+        btn.classList.add('is-loading');
+        var abort = new AbortController(), timer = setTimeout(function () { abort.abort(); }, 10000);
+        fetch(btn.getAttribute('data-url'), {cache: 'no-store', signal: abort.signal}).then(function (r) {
+            if (!r.ok) { throw new Error(r.status); }
+            location.reload();
+        }).catch(function () {
+            btn.classList.remove('is-loading');
+            window.alert('MyReefPi ne répond pas. Vérifie la connexion, puis réessaie.');
+        }).finally(function () { clearTimeout(timer); });
+    });
+
     // ---- horloge de la barre du haut : date, heure, secondes, jour / nuit (plage d'éclairage du refuge) ----
     function clock() {
         var el = document.getElementById('reef-clock');
