@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Domain\Equipment;
+use App\Mail\MailMessage;
 use App\Service\Reminders;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -23,11 +24,12 @@ final class RappelCommand extends Command
             if ($this->t->allDisabled() || !$this->t->status->isEnabled('cron_rappel')) {
                 return Command::SUCCESS;
             }
-            $body = '';
-            foreach (Equipment::WEEKLY_FEEDING[date('D')] as $key => $label) {
-                $body .= sprintf('<p style="color: %s">%s</p>', Equipment::FEEDING_COLORS[$key], $label);
-            }
-            $this->t->notifier->send('Rappel - ajout à faire', $body);
+            $food = array_values(Equipment::WEEKLY_FEEDING[date('D')]);
+            $day = ['Sun' => 'dimanche', 'Mon' => 'lundi', 'Tue' => 'mardi', 'Wed' => 'mercredi', 'Thu' => 'jeudi', 'Fri' => 'vendredi', 'Sat' => 'samedi'][date('D')];
+            $this->t->notifier->send(new MailMessage(
+                MailMessage::A_FAIRE, 'taches', 'Rappel du soir', 'À ajouter ce soir : ' . mb_strtolower(implode(', ', $food)), 'À ajouter dans l’aquarium',
+                'Le programme de ce ' . $day . '.', boxes: ['Ce soir' => $food], button: null,
+            ));
             $this->t->push->notify('rappels', 'Rappel de 19 h', 'À ajouter aujourd\'hui : ' . implode(', ', Equipment::WEEKLY_FEEDING[date('D')]));
             $this->reminders->notifyOverdue();
         } catch (\Throwable $e) {

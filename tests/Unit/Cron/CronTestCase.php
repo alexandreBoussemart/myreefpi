@@ -4,7 +4,11 @@ namespace App\Tests\Unit\Cron;
 
 use App\Command\Cron\CronTools;
 use App\Config\AppConfig;
+use App\Mail\MailRenderer;
 use App\Mail\Notifier;
+use App\Service\AppAddress;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 use App\Mail\PushNotifier;
 use App\Repository\PushConfigRepository;
 use App\Repository\ActivityRepository;
@@ -89,7 +93,7 @@ abstract class CronTestCase extends TestCase
             new ConfigRepository($this->db),
             new TimerRepository($this->db),
             $logs,
-            new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs, new MailConfigRepository($this->db)),
+            new Notifier(new AppConfig($this->varDir . '/absent.json'), $status, $logs, new MailConfigRepository($this->db), $this->renderer()),
             new Relay($this->gpio),
             new PushNotifier(new PushConfigRepository($this->db), $logs, function (string $url, array $headers, string $body) {
                 $this->pushes[] = ['url' => $url, 'headers' => $headers, 'payload' => json_decode($body, true)];
@@ -99,6 +103,11 @@ abstract class CronTestCase extends TestCase
             new StartupHold(new ActivityRepository($this->db), $this->varDir, fn() => $this->uptime),
         );
         $this->sensors = new LevelSensors($this->gpio, new SensorConfigRepository($this->db));
+    }
+
+    protected function renderer(): MailRenderer
+    {
+        return new MailRenderer(new Environment(new FilesystemLoader(dirname(__DIR__, 3) . '/templates'), ['strict_variables' => true]), new AppAddress($this->varDir));
     }
 
     protected function tearDown(): void

@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Domain\Equipment;
+use App\Mail\MailMessage;
 use App\Mail\Notifier;
 use App\Mail\PushNotifier;
 use App\Repository\ActivityRepository;
@@ -95,7 +96,12 @@ final class CronTools
 
             return;
         }
-        $this->notifier->trySend('Erreur script ' . $script, htmlspecialchars($e->getMessage()));
+        $level = $this->push->level('systeme');
+        $this->notifier->trySend(new MailMessage(
+            MailMessage::toneOf($level), 'alerte', MailMessage::labelOf($level), "La tâche « {$script} » a échoué", 'Une tâche automatique a échoué',
+            "La tâche « {$script} » s’est arrêtée sur une erreur.",
+            rows: ['Heure' => date('G \h i')], boxes: ['Détail technique' => [$e->getMessage()]], button: 'Voir les tâches', path: '/crons',
+        ));
         $this->push->notify('systeme', 'Erreur script ' . $script, $e->getMessage());
     }
 }

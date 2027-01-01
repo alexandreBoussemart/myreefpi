@@ -2,6 +2,7 @@
 
 namespace App\Command\Cron;
 
+use App\Mail\MailMessage;
 use App\Service\Backup;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -23,7 +24,12 @@ final class DumpCommand extends Command
                 return Command::SUCCESS;
             }
             $file = $this->backup->dump();
-            $this->t->notifier->send('Backup BDD + configuration', 'Backup BDD + configuration (config.json, pi.env, gpio.json) en pièce jointe', false, $file);
+            $this->t->notifier->send(new MailMessage(
+                MailMessage::TECHNIQUE, 'sauvegarde', 'Sauvegarde', 'Sauvegarde du ' . date('d/m/Y'), 'Sauvegarde de la nuit', 'Elle est en pièce jointe de ce mail.',
+                rows: ['Base de données' => 'Incluse', 'Fichiers de réglages' => 'Inclus'],
+                boxes: ['À savoir' => ['Le fichier contient des mots de passe : ne transfère pas ce mail.']],
+                button: null,
+            ), false, $file);
             $output->writeln($file);
         } catch (\Throwable $e) {
             $this->t->reportError('dump', $e);

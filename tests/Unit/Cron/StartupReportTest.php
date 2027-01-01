@@ -4,6 +4,7 @@ namespace App\Tests\Unit\Cron;
 
 use App\Command\Cron\CheckControleCommand;
 use App\Domain\Equipment as E;
+use App\Mail\AlertClock;
 use App\Mail\AlertMailer;
 use App\Mail\StartupReport;
 use App\Repository\MeasureRepository;
@@ -28,9 +29,9 @@ final class StartupReportTest extends CronTestCase
             }
         }
         $measures = new MeasureRepository($this->db);
-        $report = new StartupReport($this->tools->startup, $this->tools->states, $this->gpio, $this->tools->logs, $this->tools->notifier, $this->tools->push);
+        $report = new StartupReport($this->tools->startup, $this->tools->states, $this->gpio, $this->tools->logs, $this->tools->notifier, $this->tools->push, new AlertClock($this->varDir));
         $reminders = new Reminders($measures, $this->tools->config, $this->tools->logs, $this->tools->notifier, $this->tools->states, $this->tools->push);
-        $this->alerts = new AlertMailer($this->tools->states, $this->tools->status, $this->tools->logs, $measures, $this->tools->notifier, $reminders, $this->tools->push, $report);
+        $this->alerts = new AlertMailer($this->tools->states, $this->tools->status, $this->tools->logs, $measures, $this->tools->notifier, $reminders, $this->tools->push, $report, new AlertClock($this->varDir), $this->tools->config);
     }
 
     public function testPiStartSendsOnlyOneNotification(): void

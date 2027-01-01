@@ -23,7 +23,7 @@ src/
   Repository/                accès BDD Doctrine DBAL (requêtes préparées) : Config, Status, State, Log, Activity, Timer, Measure, CronTask
   Gpio/GpioClient.php        client du service GPIO (read, readStable = double lecture anti-rebond, setRelay, relays)
   Service/                   Relay (via GpioClient), SensorReader (1-Wire), Reminders, WaterParams, Charts, Backup, Dates
-  Mail/                      Notifier (Symfony Mailer), AlertMailer (mails d'état, rappels, rapport 8h, anti-spam)
+  Mail/                      Notifier (Symfony Mailer), AlertMailer (mails d'état, rappels, rapport 8h, anti-spam), MailMessage (contenu + couleur), AlertTexts (textes par état), MailRenderer (mise en page templates/mail/layout.html.twig)
   Domain/Equipment.php       constantes métier (équipements, contrôles, relais, calendrier de nourrissage)
   Domain/Levels.php          interprétation des capteurs de niveau (osmolateur, écumeur, bailling) → états
   Config/AppConfig.php       lecture de config.json ; Database/ConnectionFactory ; Security/ConfigUserProvider
@@ -200,6 +200,12 @@ make deploy [PI=pi@… PI_DIR=aqua]   # depuis le Mac : contrôles (scripts/tool
 
 ## Journal des échanges
 
+- **2027-01-01** — **Nouveaux mails** (demande de l'utilisateur : plus beaux, textes revus, couleur selon le type ; maquette validée) : un mail = un `MailMessage`
+  (ton, pictogramme, titre, texte, valeur, lignes, encarts, bouton) passé à `Notifier::send()`, **jamais de HTML écrit dans un cron**. Textes des alertes par
+  état dans `AlertTexts::TEXTS` : **nouvel état d'alerte = y ajouter son texte** (sinon texte générique tiré du message). Ton d'une alerte = criticité de
+  sa source. Début des alertes dans `var/state/alertes.json` (`AlertClock`, « Depuis », « Durée de l'alerte »). Boutons : adresse retenue à la visite de
+  l'utilisateur connecté (`AppAddress`, `var/state/adresse.txt`, https gardé de préférence). Images PNG jointes au message (`public/build/img/mail/`).
+  `log_mail` garde un résumé (`MailRenderer::summary()`). Messages des états, du journal et de l'iPhone inchangés.
 - **2027-01-01** — **Bouton « Actualiser » dans la barre du haut** (`#reef-refresh`, demande de l'utilisateur : impossible de recharger la page dans l'appli
   de l'iPhone) : affiché ≤ 767 px et en `display-mode: standalone`. Le Pi doit répondre (`/urgence`) avant le rechargement, sinon l'appli resterait sur une
   page d'erreur. Place gagnée : poisson sans le nom ≤ 401 px (≤ 449 px avec le bouton des fonctions désactivées), secondes masquées ≤ 429 px.

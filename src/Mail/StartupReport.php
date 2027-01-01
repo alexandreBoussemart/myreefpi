@@ -32,6 +32,7 @@ final class StartupReport
         private readonly LogRepository $logs,
         private readonly Notifier $notifier,
         private readonly PushNotifier $push,
+        private readonly AlertClock $clock,
     ) {
     }
 
@@ -97,6 +98,7 @@ final class StartupReport
         foreach ($this->states->pendingNotifications() as $state) {
             if (!$state['error']) {
                 $this->states->markNotified($state); // revenus à la normale
+                $this->clock->end((string)$state['path']);
             }
         }
 
@@ -120,15 +122,44 @@ final class StartupReport
         $message = ($restart ?? 'Services redémarrés.') . ($ready ? ' Tout est en route.' : ' Tout ne fonctionne pas.')
             . ($alerts !== [] ? ' ' . ($ready ? 'Alertes en cours' : 'À vérifier') . ' : ' . implode(' ; ', $alerts) . '.' : '');
         $this->logs->log($title . ' - ' . $message);
-        $mailed = $this->notifier->trySend($title, '<p>' . htmlspecialchars($message) . '</p>');
+        $mailed = $this->notifier->trySend($this->mail($ready, $restart, $gpioDown, $errors, $hold['notes']));
         $sources = array_map(fn(array $s) => AlertLevels::sourceForPath((string)$s['path']), $errors);
         $pushed = $this->push->notify($this->push->mostCritical(['redemarrage', ...$sources, ...($gpioDown ? ['osmolateur'] : [])]), $title, $message, $ready && $alerts === []);
         if ($mailed || $pushed || !($this->notifier->failed() || $this->push->failed())) {
             foreach ($errors as $state) {
+                $this->clock->start((string)$state['path'], new \DateTimeImmutable((string)($state['created_at'] ?? 'now')));
                 $this->states->markNotified($state); // cités dans le message (rien n'est parti : ils restent à notifier)
             }
         }
 
         return $message;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $errors alertes en cours
+     * @param list<string> $notes erreurs de script pendant la mise en route
+     */
+    private function mail(bool $ready, ?string $restart, bool $gpioDown, array $errors, array $notes): MailMessage
+    {
+        if ($gpioDown) { // une seule ligne pour tous les équipements qui en dépendent
+            $errors = array_filter($errors, static fn(array $s) => !str_contains((string)$s['message'], 'ERREUR GPIO'));
+        }
+        $alerts = array_values(array_unique([
+            ...($gpioDown ? ['Le service GPIO ne répond pas : capteurs et prises ne sont plus pilotés.'] : []),
+            ...array_map(AlertTexts::title(...), array_values($errors)),
+            ...array_map(static fn(string $n) => mb_strtoupper(mb_substr($n, 0, 1)) . mb_substr($n, 1), $notes),
+        ]));
+        $text = $restart ?? 'Les services de MyReefPi ont redémarré.';
+        if (!$ready) {
+            return new MailMessage(MailMessage::IMPORTANTE, 'alerte', 'Redémarrage', 'MyReefPi a redémarré, mais tout ne fonctionne pas', 'Mise en route incomplète',
+                $text, boxes: ['À vérifier' => $alerts], button: 'Voir la surveillance', path: '/monitoring');
+        }
+        if ($alerts !== []) {
+            return new MailMessage(MailMessage::IMPORTANTE, 'alerte', 'Redémarrage', 'MyReefPi est en route, avec des alertes en cours', 'En route, avec des alertes',
+                $text, boxes: ['Alertes en cours' => $alerts]);
+        }
+
+        return new MailMessage(MailMessage::NORMAL, 'ok', 'Redémarrage', 'MyReefPi est en route', 'Tout est en route', $text,
+            rows: ['Capteurs et prises' => 'OK', 'Tâches automatiques' => 'OK', 'Alertes en cours' => 'Aucune']);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Command\Cron;
 
 use App\Domain\Equipment as E;
+use App\Mail\MailMessage;
 use App\Service\Evaporation;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -27,7 +28,10 @@ final class EvaporationCommand extends Command
             $message = $this->evaporation->check(new \DateTimeImmutable('yesterday'));
             if ($message !== null) {
                 $this->t->logs->log($message);
-                $this->t->notifier->trySend("Appoint d'eau osmosée anormal", htmlspecialchars($message));
+                $this->t->notifier->trySend(new MailMessage(
+                    MailMessage::toneOf($level = $this->t->push->level('evaporation')), 'alerte', MailMessage::labelOf($level),
+                    'Appoint d’eau osmosée anormal', 'Appoint d’eau anormal', $message,
+                ));
                 $this->t->push->notify('evaporation', "Appoint d'eau osmosée", $message);
                 $output->writeln($message);
             }

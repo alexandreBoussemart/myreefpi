@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Domain\Equipment;
+use App\Mail\MailMessage;
 use App\Mail\Notifier;
 use App\Mail\PushNotifier;
 use App\Repository\ConfigRepository;
@@ -29,6 +30,21 @@ final class Reminders
         'refuge' => ['data_clean_refuge', null, 'check_clean_refuge', 'Nettoyage refuge', "Le refuge n'a pas été nettoyé depuis %d jours !", 'Rappel - nettoyer le refuge', 'progress-bar-success'],
         'ecumeur' => ['data_clean_ecumeur', null, 'check_clean_ecumeur', 'Nettoyage écumeur', "L'écumeur n'a pas été nettoyé depuis %d jours !", "Rappel - nettoyer l'écumeur", 'progress-bar-success'],
         'pompes' => ['data_clean_pompes', null, 'check_clean_pompes', 'Nettoyage pompes', "Les pompes n'ont pas été nettoyées depuis %d jours !", 'Rappel - nettoyer les pompes', 'progress-bar-success'],
+    ];
+
+    /** titre du mail de chaque rappel en retard */
+    private const MAIL_TITLES = [
+        'ca' => 'Mesure du calcium à faire',
+        'mg' => 'Mesure du magnésium à faire',
+        'kh' => 'Mesure du KH à faire',
+        'potassium' => 'Mesure du potassium à faire',
+        'densite' => 'Mesure de la densité à faire',
+        'nitrate' => 'Mesure des nitrates à faire',
+        'phosphate' => 'Mesure des phosphates à faire',
+        'changement_eau' => 'Changement d’eau à faire',
+        'refuge' => 'Nettoyage du refuge à faire',
+        'ecumeur' => 'Nettoyage de l’écumeur à faire',
+        'pompes' => 'Nettoyage des pompes à faire',
     ];
 
     /** clé de config affichée sur la page Configuration => clé de CHECKS de référence */
@@ -118,12 +134,29 @@ final class Reminders
     {
         $overdue = $this->allOverdue();
         foreach ($overdue as $key => $message) {
-            $this->notifier->send(self::CHECKS[$key][5], '<p style="color: red;">' . htmlspecialchars($message) . '</p>');
+            $this->notifier->send($this->mail($key));
             $this->push->notify('rappels', self::CHECKS[$key][5], $message);
             $this->logs->log($message);
         }
 
         return $overdue;
+    }
+
+    /** Mail d'un entretien en retard. */
+    private function mail(string $key): MailMessage
+    {
+        [$table, $type, $configKey] = self::CHECKS[$key];
+        $last = $this->measures->lastDate($table, $type);
+        $days = Dates::daysBetween($last);
+        $title = self::MAIL_TITLES[$key];
+        $measure = $table === M::WATER_PARAMS;
+
+        return new MailMessage(
+            MailMessage::A_FAIRE, 'taches', $measure ? 'Analyse d’eau' : 'Entretien', $title, $title,
+            $last === null ? 'Il n’a encore jamais été enregistré.' : sprintf('La dernière fois, c’était il y a %d jour%s.', $days, $days > 1 ? 's' : ''),
+            rows: ($last === null ? [] : ['Dernière fois' => $last->format('d/m/Y')]) + ['Prévu tous les' => $this->config->getInt($configKey) . ' jours'],
+            button: $measure ? 'Enregistrer la mesure' : 'Enregistrer l’entretien', path: $measure ? '/analyse' : '/',
+        );
     }
 
     /**

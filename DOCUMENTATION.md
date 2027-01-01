@@ -117,6 +117,8 @@ Toutes les pages se mettent à jour **sans rechargement** : états, prises, grap
 - **Réserves** (chaque heure) : alerte quand un bidon des pompes doseuses ou le rouleau du filtre est bientôt vide.
 - **Purge** chaque nuit (températures et journaux de plus de 30 jours) ; **sauvegarde** chaque nuit à minuit : zip de la base + fichiers de configuration (`config.json`, `pi.env` du Pi, `gpio.json`, dans `config/` du zip), envoyé par mail (30 jours conservés dans `var/backup`). ⚠ Le mail contient donc les mots de passe de l'appli : boîte mail à protéger.
 - **Mails** : alertes (réessayées chaque minute si le réseau est coupé), relances, rappel de 19 h, rapport de 8 h, anti-spam (plus de 10 mails en 2 min ⇒ envoi coupé).
+  Tous ont la même présentation (claire ou sombre selon l'appareil) : ce qui se passe, depuis quand, quoi faire, et un bouton vers la bonne page de l'appli. Couleur selon le type : **rouge** alerte critique, **orange** alerte importante (criticité réglée dans Configuration › Notifications), **vert** retour à la normale et redémarrage réussi, **bleu** rapport de 8 h, **violet** choses à faire (rappel de 19 h, entretien, analyses), **gris** information, sauvegarde, mail de test.
+  Le bouton ouvre la dernière adresse utilisée pour se connecter à l'appli ; une adresse en `https` (Tailscale) est gardée de préférence.
 
 ### Accès
 - Connexion obligatoire, mémorisée 30 jours ; 5 essais ratés ⇒ blocage de 15 min ; jeton CSRF sur toutes les actions.

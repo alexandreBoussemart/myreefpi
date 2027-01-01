@@ -41,7 +41,7 @@ class PushNotifier
         if (!$settings['enabled'] || $settings['topic'] === '') {
             return false;
         }
-        $level = $this->config->levels()[$source] ?? 'importante';
+        $level = $this->level($source);
         if ($level === 'aucune' || AlertLevels::rank($level) < AlertLevels::rank($settings['min_level'])) {
             return false;
         }
@@ -61,6 +61,12 @@ class PushNotifier
     public function failed(): bool
     {
         return $this->failed;
+    }
+
+    /** Criticité réglée pour une source (Configuration › Notifications). */
+    public function level(string $source): string
+    {
+        return $this->config->levels()[$source] ?? 'importante';
     }
 
     /**

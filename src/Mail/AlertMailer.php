@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Domain\AlertLevels;
 use App\Domain\Equipment;
+use App\Repository\ConfigRepository;
 use App\Repository\LogRepository;
 use App\Repository\MeasureRepository;
 use App\Repository\StateRepository;
@@ -25,6 +26,8 @@ final class AlertMailer
         private readonly Reminders $reminders,
         private readonly PushNotifier $push,
         private readonly StartupReport $startup,
+        private readonly AlertClock $clock,
+        private readonly ConfigRepository $config,
     ) {
     }
 
@@ -43,12 +46,17 @@ final class AlertMailer
             if (($this->undelivered[(int)$state['id']] ?? null) === (string)$state['value']) {
                 continue;
             }
-            $color = $state['error'] ? "color: red; text-transform: uppercase" : 'color: green;';
-            $mailed = $this->notifier->trySend($state['message'], sprintf("<p style='%s'>%s</p>", $color, htmlspecialchars($state['message'])));
+            $now = new \DateTimeImmutable();
+            $path = (string)$state['path'];
+            $since = $state['error'] ? $this->clock->start($path, self::date($state['created_at'] ?? null) ?? $now) : $this->clock->since($path);
+            $mailed = $this->notifier->trySend($this->alert($state, $since, $now));
             $pushed = $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium'), (string)$state['message'], !$state['error']);
             if (!$mailed && !$pushed && ($this->notifier->failed() || $this->push->failed())) {
                 $this->undelivered[(int)$state['id']] = (string)$state['value'];
                 continue;
+            }
+            if (!$state['error']) {
+                $this->clock->end($path);
             }
             $this->states->markNotified($state);
         }
@@ -73,7 +81,9 @@ final class AlertMailer
             }
             $this->push->notify(AlertLevels::sourceForPath((string)$state['path']), (string)($state['label'] ?: 'Aquarium') . ' - rappel', $message);
             try {
-                $this->notifier->send($message, "<p style='color: red; text-transform: uppercase'>" . htmlspecialchars($message) . '</p>');
+                $now = new \DateTimeImmutable();
+                $since = $this->clock->start((string)$state['path'], self::date($state['created_at'] ?? null) ?? $now);
+                $this->notifier->send($this->alert($state, $since, $now, true));
                 $this->logs->log($message);
             } catch (\Throwable $e) {
                 $this->logs->log($e->getMessage());
@@ -85,17 +95,20 @@ final class AlertMailer
     /** Rapport quotidien de 8h00. */
     public function sendDailyReport(): void
     {
-        $content = "<p style='color:green;text-transform:none;'>Cron - contrôle 8h - OK</p>";
-        $content .= '<p>Dernière température enregistrée : ' . $this->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C') . '</p>';
         $overdue = $this->reminders->todo();
-        if ($overdue) {
-            $content .= '<p>RAPPEL À FAIRE :</p><ul>';
-            foreach ($overdue as $message) {
-                $content .= '<li>' . htmlspecialchars($message) . '</li>';
-            }
-            $content .= '</ul>';
-        }
-        $this->notifier->send('Cron - contrôle 8h - OK', $content);
+        $alerts = array_map(AlertTexts::title(...), $this->states->activeErrorStates());
+        $todo = array_values(array_map(static fn(string $task) => rtrim($task, ' !'), $overdue));
+        $summary = array_filter([self::count(count($alerts), 'alerte'), self::count(count($todo), 'chose') . ($todo !== [] ? ' à faire' : '')]);
+        $last = $this->measures->last(MeasureRepository::WATER_TEMPERATURE);
+        $this->notifier->send(new MailMessage(
+            MailMessage::RAPPORT, 'matin', 'Rapport du matin',
+            'Rapport du matin : ' . ($summary === [] ? 'tout va bien' : implode(', ', $summary)),
+            $alerts === [] ? 'Tout fonctionne' : self::count(count($alerts), 'alerte') . ' en cours',
+            $alerts === [] ? 'Aucune alerte en cours ce matin.' : 'Voici ce qui demande ton attention ce matin.',
+            $last === null ? null : $this->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C'),
+            'Température de l’eau',
+            boxes: ($alerts === [] ? [] : ['Alertes en cours' => $alerts]) + ($todo === [] ? [] : ['À faire' => $todo]),
+        ));
         $this->push->notify('rapport', 'Rapport de 8 h', $overdue ? count($overdue) . ' tâche(s) à faire : ' . implode(' ; ', $overdue) : 'Tout est OK, rien à faire.');
     }
 
@@ -107,9 +120,47 @@ final class AlertMailer
             $this->status->set('mail', false);
             $message = sprintf('Spam Mail, %d mails envoyés depuis le %s. Envoi des mails désactivé.', $count, date('d/m/Y à H:i:s'));
             $this->push->notify('systeme', 'Anti-spam des mails', $message);
-            $this->notifier->send('Erreur - Spam mail', '<p style="color: red;">' . $message . '</p>', true);
+            $level = $this->push->level('systeme');
+            $this->notifier->send(new MailMessage(
+                MailMessage::toneOf($level), 'rappel', MailMessage::labelOf($level), 'Envoi des mails suspendu', 'Envoi des mails suspendu',
+                $count . ' mails sont partis en 2 minutes : l’envoi est coupé pour ne pas remplir ta boîte.',
+                boxes: ['À faire' => ['Regarde les alertes en cours, puis réactive les mails dans Configuration › Fonctions.']],
+                button: 'Ouvrir la configuration', path: '/configuration#interrupteurs',
+            ), true);
             $this->logs->log($message);
         }
+    }
+
+    /** @param array<string, mixed> $state */
+    private function alert(array $state, ?\DateTimeImmutable $since, \DateTimeImmutable $now, bool $reminder = false): MailMessage
+    {
+        [$value, $note] = [null, ''];
+        if ($state['path'] === Equipment::TEMPERATURE && in_array($state['value'], ['state_5', 'state_6', 'state_7'], true)) {
+            [$min, $max] = [$this->degrees('temperature_min'), $this->degrees('temperature_max')];
+            $note = match ($state['value']) {
+                'state_5' => 'Minimum réglé : ' . $min . ' °C',
+                'state_6' => 'Maximum réglé : ' . $max . ' °C',
+                default => 'Entre ' . $min . ' et ' . $max . ' °C',
+            };
+            $value = $reminder ? $this->lastValue(MeasureRepository::WATER_TEMPERATURE, ' °C') : null; // sinon celle du message
+        }
+
+        return AlertTexts::mail($state, $this->push->level(AlertTexts::source($state)), $since, $now, $reminder, $value, $note);
+    }
+
+    private function degrees(string $setting): string
+    {
+        return str_replace('.', ',', (string)$this->config->getFloat($setting));
+    }
+
+    private static function count(int $n, string $word): string
+    {
+        return $n === 0 ? '' : $n . ' ' . $word . ($n > 1 ? 's' : '');
+    }
+
+    private static function date(mixed $value): ?\DateTimeImmutable
+    {
+        return is_string($value) && $value !== '' ? new \DateTimeImmutable($value) : null;
     }
 
     public function lastValue(string $table, string $suffix): string

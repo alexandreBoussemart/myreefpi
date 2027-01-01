@@ -29,26 +29,27 @@ final class Notifier
         private readonly StatusRepository $status,
         private readonly LogRepository $logs,
         private readonly MailConfigRepository $mailConfig,
+        private readonly MailRenderer $renderer,
     ) {
     }
 
     /** @return bool true si le mail est parti (false : envoi désactivé, seulement enregistré) */
-    public function send(string $subject, string $html, bool $force = false, ?string $attachment = null): bool
+    public function send(MailMessage $mail, bool $force = false, ?string $attachment = null): bool
     {
         if (!$force && !$this->status->isEnabled('mail')) {
-            $this->logs->logMail($subject, $html);
+            $this->logs->logMail($mail->subject, $this->renderer->summary($mail));
 
             return false;
         }
 
         $settings = $this->settings();
-        $email = $this->email($settings, $subject, $html);
+        $email = $this->email($settings, $mail);
         if ($attachment !== null) {
             $email->attachFromPath($attachment);
         }
 
         $this->mailer($settings->dsn())->send($email);
-        $this->logs->logMail($subject, $html);
+        $this->logs->logMail($mail->subject, $this->renderer->summary($mail));
 
         return true;
     }
@@ -57,11 +58,11 @@ final class Notifier
      * Envoie sans jamais lever d'exception (l'erreur est loguée, cf. failed()).
      * @return bool true si le mail est parti
      */
-    public function trySend(string $subject, string $html, bool $force = false): bool
+    public function trySend(MailMessage $mail, bool $force = false): bool
     {
         $this->failed = false;
         try {
-            return $this->send($subject, $html, $force);
+            return $this->send($mail, $force);
         } catch (\Throwable $e) {
             $this->failed = true;
             $this->logs->log('Mail - ERREUR - ' . $e->getMessage());
@@ -82,20 +83,18 @@ final class Notifier
      */
     public function sendTest(MailSettings $settings): void
     {
-        $subject = 'MyReefPi - Test d\'envoi de mail';
-        $html = sprintf(
-            '<p>Ce mail de test a été envoyé le %s depuis la page Configuration de l\'aquarium.</p><p>Serveur : %s:%d (%s).</p>',
-            date('d/m/Y à H:i:s'),
-            htmlspecialchars($settings->host),
-            $settings->port,
-            htmlspecialchars(MailSettings::ENCRYPTIONS[$settings->encryption] ?? $settings->encryption),
-        );
+        $mail = new MailMessage(MailMessage::TECHNIQUE, 'mail', 'Mail de test', 'Test réussi : les mails fonctionnent', 'Les mails fonctionnent',
+            'Ce test a été envoyé depuis la page Configuration.', rows: [
+                'Envoyé le' => date('d/m/Y à G \h i'),
+                'Serveur' => $settings->host . ', port ' . $settings->port,
+                'Chiffrement' => MailSettings::ENCRYPTIONS[$settings->encryption] ?? $settings->encryption,
+            ]);
         $transport = Transport::fromDsn($settings->dsn());
         if ($transport instanceof SmtpTransport && ($stream = $transport->getStream()) instanceof SocketStream) {
             $stream->setTimeout(15); // ne pas bloquer la page une minute sur un serveur injoignable
         }
-        (new Mailer($transport))->send($this->email($settings, $subject, $html));
-        $this->logs->logMail($subject, $html);
+        (new Mailer($transport))->send($this->email($settings, $mail));
+        $this->logs->logMail($mail->subject, $this->renderer->summary($mail));
     }
 
     /** Réglages en vigueur : page Configuration si le serveur y est renseigné, sinon config.json. */
@@ -117,13 +116,11 @@ final class Notifier
         return MailSettings::fromJson($this->config->mailerDsn(), $smtp['mail'], $smtp['name'] ?? '', $this->config->mailTo());
     }
 
-    private function email(MailSettings $settings, string $subject, string $html): Email
+    private function email(MailSettings $settings, MailMessage $mail): Email
     {
-        return (new Email())
+        return $this->renderer->fill((new Email())
             ->from(new Address($settings->fromEmail, $settings->fromName))
-            ->to(...$settings->recipients())
-            ->subject($subject)
-            ->html($html);
+            ->to(...$settings->recipients()), $mail);
     }
 
     /** Transport mis en cache tant que les réglages ne changent pas (les crons tournent longtemps). */

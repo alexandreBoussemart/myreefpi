@@ -3,6 +3,7 @@
 namespace App\Tests\Unit\Cron;
 
 use App\Domain\Equipment as E;
+use App\Mail\AlertClock;
 use App\Mail\AlertMailer;
 use App\Mail\PushNotifier;
 use App\Mail\StartupReport;
@@ -44,10 +45,10 @@ final class AlertMailerTest extends CronTestCase
             return [200, '{}'];
         });
         $measures = new MeasureRepository($this->db);
-        $report = new StartupReport($this->tools->startup, $this->tools->states, $this->gpio, $this->tools->logs, $this->tools->notifier, $push);
+        $report = new StartupReport($this->tools->startup, $this->tools->states, $this->gpio, $this->tools->logs, $this->tools->notifier, $push, new AlertClock($this->varDir));
         $reminders = new Reminders($measures, $this->tools->config, $this->tools->logs, $this->tools->notifier, $this->tools->states, $push);
 
-        return new AlertMailer($this->tools->states, $this->tools->status, $this->tools->logs, $measures, $this->tools->notifier, $reminders, $push, $report);
+        return new AlertMailer($this->tools->states, $this->tools->status, $this->tools->logs, $measures, $this->tools->notifier, $reminders, $push, $report, new AlertClock($this->varDir), $this->tools->config);
     }
 
     public function testStateChangedWhileSendingIsNotLost(): void
